@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vocab Arena">
+  <rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/>
+  <rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/>
+  <path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#121A3A"/>
+  <rect x="20" y="49" width="24" height="4" rx="2" fill="#2B3FD6"/>
+</svg>

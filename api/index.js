@@ -54,10 +54,14 @@ module.exports = async (req, res) => {
       const top = await U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray();
       const out = {
         cfg: cf.cfg,
-        secs: cf.secs.map(s => (s.avail || admin ? s : { id: s.id, n: s.n, avail: false, units: [] })),
+        secs: cf.secs.map(s => {
+          const uc = s.avail ? s.units.length : 0;
+          if (!user) return { id: s.id, n: s.n, avail: !!s.avail, uc, units: [] };   // الزائر لا يحصل على أي كلمات قبل تسجيل الدخول
+          return s.avail || admin ? { ...s, uc } : { id: s.id, n: s.n, avail: false, uc: 0, units: [] };
+        }),
         me: user && strip(user),
         my: user ? (await AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()).reverse() : [],
-        board: top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0 }))
+        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0 }))
       };
       if (admin) {
         out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(strip);
