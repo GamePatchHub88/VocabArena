@@ -66,7 +66,7 @@ h1{font:700 1.6rem/1.45 "Readex Pro",Cairo,sans-serif;margin:0 0 6px;color:var(-
 h2{font-size:.9rem;color:var(--mu);margin:22px 0 10px;font-weight:600}
 p.sub{color:var(--mu);margin:0}small{color:var(--mu)}
 .card{background:var(--sf);border:var(--bd,1.5px) solid var(--ln);border-radius:var(--rad,22px);padding:24px;box-shadow:var(--sh);animation:in .35s ease-out}
-.card h3{margin:0 0 12px;font-size:1rem;font-weight:600}
+.card h3{margin:0 0 14px;font-size:1.02rem;font-weight:600}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 .logo{display:flex;align-items:center;gap:10px;cursor:pointer;direction:ltr;font:700 1.15rem var(--fd);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
 .logo svg{width:36px;height:36px;flex:none}.logo span{white-space:nowrap}
@@ -167,33 +167,32 @@ th,td{padding:10px 10px;border-bottom:1px solid var(--ln);text-align:start;white
 .lvr{display:flex;justify-content:space-between;font-weight:600;font-size:.88rem;color:var(--mu);margin-bottom:6px}
 /* ============ الهيكل ============ */
 .shell{min-height:100vh}
-.side{display:none;position:fixed;inset-block:0;inset-inline-start:0;width:256px;background:var(--sf);border-inline-end:1px solid var(--ln);padding:calc(18px + env(safe-area-inset-top,0px)) 12px 18px;flex-direction:column;gap:18px;z-index:6}
-.side>.logo{padding-inline:6px}
-.side nav{display:flex;flex-direction:column;gap:4px}.sidefoot{margin-top:auto}
 .nv{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:none;color:var(--mu);font:500 .95rem "Readex Pro",Cairo,sans-serif;cursor:pointer;text-align:start;transition:background .15s,color .15s}
 .nv:hover{background:var(--sf2);color:var(--ink)}
 .nv.on{background:var(--pri-s);color:var(--pri);font-weight:600}
 .nv .ic{width:20px;height:20px}
-.shell.in .side{display:flex}
 .content{min-height:100vh;display:flex;flex-direction:column}
-.shell.in .content{margin-inline-start:256px}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--ln)}
-.shell.in .topbar #lg,.shell.in #hn,.shell.in #mb{display:none}
+.topbar{position:sticky;top:0;z-index:20;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--ln)}
+.shell.in #mb{display:none}
 .shell.out #pt{display:none}
-#pt{display:none;font-weight:600;font-size:1.05rem}.shell.in #pt{display:block}
+#pt{display:none}
 .chipu{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:600 .9rem "Readex Pro",Cairo,sans-serif;cursor:pointer;max-width:200px;transition:border-color .15s,background .15s}
 .chipu:hover{border-color:color-mix(in srgb,var(--pri) 50%,var(--ln));background:var(--sf2)}
 .chipu .nm{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chipu .vb{margin-inline-start:0}
 .hbtns{display:flex;gap:8px;align-items:center}
-#app{width:100%;max-width:1100px;margin:0 auto;padding:24px;flex:1}
+#app{width:100%;max-width:1180px;margin:0 auto;padding:24px;flex:1}
 #app.narrow{max-width:740px}#app.mid{max-width:880px}#app.land-w{max-width:none;padding:0}
 .tabbar{display:none}
 /* هيدر الزائر */
-.shell.out .topbar{padding-inline:max(20px,calc((100% - 1180px)/2))}
+.shell.out .topbar,.shell.in .topbar{padding-inline:max(20px,calc((100% - 1180px)/2))}
 .hnav{display:flex;align-items:center;gap:2px;margin-inline:auto}
 .hnav a{padding:8px 14px;border-radius:10px;color:var(--mu);font:500 .95rem "Readex Pro",Cairo,sans-serif;background:none;border:0;cursor:pointer;transition:background .15s,color .15s}
 .hnav a:hover{background:var(--sf2);color:var(--ink)}
+.hnav .tn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;text-decoration:none}
+.hnav .tn .ic{width:18px;height:18px}
+.hnav .tn.on{background:var(--pri-s);color:var(--pri);font-weight:600}
+.logout{flex:none}
 .hn-cta,#mb{display:none}
 #mb{width:40px;height:40px}
 .chipu .nm{max-width:110px}
@@ -207,11 +206,11 @@ th,td{padding:10px 10px;border-bottom:1px solid var(--ln);text-align:start;white
  .shell.out .topbar .hbtns{margin-inline-start:auto}
 }
 @media(max-width:899px){
- .shell.in .side{display:none}.shell.in .content{margin-inline-start:0;padding-bottom:84px}
- .shell.in .topbar #lg{display:flex}.shell.in #pt{display:none}
+ .shell.in .content{padding-bottom:84px}
+ .shell.in #hn,.shell.in .logout{display:none}
  .shell.in .tabbar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:21;background:color-mix(in srgb,var(--sf) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:2px}
  .tabbar .nv{flex-direction:column;gap:2px;padding:6px 4px;font-size:.7rem;justify-content:center;align-items:center;text-align:center;flex:1}
- .topbar{padding-inline:14px}#app{padding:16px 14px}
+ .shell.in .topbar{padding-inline:14px}#app{padding:16px 14px}
  .chipu .nm,.chipu .vb{display:none}.chipu{padding:3px}
 }
 /* ============ لوحة الطالب ============ */
@@ -219,6 +218,9 @@ th,td{padding:10px 10px;border-bottom:1px solid var(--ln);text-align:start;white
 .dg>*{grid-column:span 12;min-width:0}
 @media(min-width:900px){.c7{grid-column:span 7!important}.c5{grid-column:span 5!important}.c4{grid-column:span 4!important}.c8{grid-column:span 8!important}}
 .welcome{display:flex;gap:18px;align-items:center;flex-wrap:wrap;color:#fff;border:0;position:relative;overflow:hidden;background:radial-gradient(420px 260px at 100% 0,rgba(255,255,255,.14),transparent 70%),var(--hero)}
+.welcome::before,.welcome::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.welcome::before{width:240px;height:240px;inset-inline-end:-70px;top:-110px}.welcome::after{width:150px;height:150px;inset-inline-end:90px;bottom:-90px}
+.welcome>*{position:relative;z-index:1}
 .welcome h1{color:#fff;margin:0}.welcome .sub{color:rgba(255,255,255,.86)}
 .welcome .vb{color:#fff;--vfc:#4338CA}
 .welcome .av{border:3px solid rgba(255,255,255,.5)}
@@ -470,7 +472,6 @@ a.nv{text-decoration:none}
 </head>
 <body>
 <div class="shell out" id="shell">
-<aside class="side" id="side"><a class="logo" id="lg2" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"></a><nav id="nav"></nav><div class="sidefoot"><button class="nv" data-a="out"><i data-i=logout></i><span>تسجيل الخروج</span></button></div></aside>
 <div class="content"><header class="topbar"><a class="logo" id="lg" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"></a><nav class="hnav" id="hn" aria-label="روابط الصفحة"></nav><div id="pt"></div><div class="hbtns"><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="ha" style="display:contents"></span><span id="hb" style="display:contents"></span><button class="ib" id="mb" data-a="menu" aria-label="القائمة" aria-expanded="false"><i data-i=menu></i></button></div></header>
 <div id="app"></div>
 <footer id="ft"></footer></div>
@@ -535,13 +536,14 @@ const TTL={land:"الرئيسية",dash:"لوحة التحكم",crs:"المقر�
 function head(){const m=me();$("#shell").className="shell "+(m?"in":"out");
 const items=m?NAV.concat(m.role=="admin"?[["admin","gear","الإدارة"]]:[]):[],on=ACTV[CV]||CV;
 const h=items.map(([k,i,l])=>`<a class="nv ${on==k?"on":""}" href="${urlOf(k)}" data-a="v" data-v="${k}"${on==k?' aria-current="page"':""}><i data-i="${i}"></i><span>${l}</span></a>`).join("");
-$("#nav").innerHTML=h;$("#tabbar").innerHTML=h;
-$("#hb").innerHTML=m?`<button class="chipu" data-a="v" data-v="dash" aria-label="لوحة التحكم" title="لوحة التحكم">${av(m,34)}<em class="nm">${esc(m.name)}</em>${vb(m)}</button>`:"";
+$("#tabbar").innerHTML=h;
+const hTop=items.map(([k,i,l])=>`<a class="tn ${on==k?"on":""}" href="${urlOf(k)}" data-a="v" data-v="${k}"${on==k?' aria-current="page"':""}><i data-i="${i}"></i><span>${l}</span></a>`).join("");
+$("#hb").innerHTML=m?`<button class="chipu" data-a="v" data-v="dash" aria-label="لوحة التحكم" title="لوحة التحكم">${av(m,34)}<em class="nm">${esc(m.name)}</em>${vb(m)}</button><button class="ib logout" data-a="out" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i data-i=logout></i></button>`:"";
 $("#pt").textContent=TTL[CV]||"";
-$("#hn").innerHTML=m?"":`<a data-a="scr" data-t="feat">المميزات</a><a data-a="scr" data-t="how">كيف تعمل</a><a data-a="scr" data-t="crs">المقررات</a><a data-a="scr" data-t="faq">الأسئلة الشائعة</a>${cfg.reg?'<button class="bt pri hn-cta" data-a="reg">إنشاء حساب</button>':""}`;
+$("#hn").innerHTML=m?hTop:`<a data-a="scr" data-t="feat">المميزات</a><a data-a="scr" data-t="how">كيف تعمل</a><a data-a="scr" data-t="crs">المقررات</a><a data-a="scr" data-t="faq">الأسئلة الشائعة</a>${cfg.reg?'<button class="bt pri hn-cta" data-a="reg">إنشاء حساب</button>':""}`;
 $("#ha").innerHTML=m?"":`<button class="bt" data-a="login"><i data-i=user></i> تسجيل الدخول</button>${cfg.reg?'<button class="bt pri reg" data-a="reg">ابدأ الآن</button>':""}`;
 $("#ft").innerHTML=(m&&CV!="land")?foot(1):foot(0);
-const lg=LOGO+"<span>"+esc(cfg.site)+"</span>";$("#lg").innerHTML=lg;$("#lg2").innerHTML=lg;document.title=(m&&TTL[CV]?TTL[CV]+" – ":"")+cfg.site+" – تسميع كلمات الثانوية"}
+const lg=LOGO+"<span>"+esc(cfg.site)+"</span>";$("#lg").innerHTML=lg;document.title=(m&&TTL[CV]?TTL[CV]+" – ":"")+cfg.site+" – تسميع كلمات الثانوية"}
 function v(n){if(!ME)n="land";CV=n;clearInterval(S.iv);S.on=false;head();$("#shell").classList.remove("mo");app.className=({home:"narrow",study:"narrow",res:"narrow",board:"mid",prof:"mid",land:"land-w"})[n]||"";window.scrollTo(0,0);setURL(urlOf(n));V[n]()}
 const V={};
 const dk=t=>new Date(t).toDateString();
