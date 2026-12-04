@@ -92,6 +92,15 @@ module.exports = async (req, res) => {
         if (img.length > 40000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img)) return send(400, { error: "الصورة غير صالحة أو كبيرة جداً" });
         await U.updateOne({ id: user.id }, { $set: { av: img } }); return send(200, { ok: 1 });
       }
+      if (a === "rename") {
+        const n = str(b.n, 40).trim();
+        if (!/^[\w\u0600-\u06FF.-]{3,20}$/.test(n)) return send(400, { error: "الاسم 3–20 حرفاً بدون مسافات" });
+        const ex = await U.findOne({ ln: n.toLowerCase() });
+        if (ex && ex.id !== user.id) return send(400, { error: "الاسم مستخدم" });
+        await U.updateOne({ id: user.id }, { $set: { name: n, ln: n.toLowerCase() } });
+        await AT.updateMany({ uid: user.id }, { $set: { name: n } });
+        return send(200, { ok: 1 });
+      }
       if (a === "goal") { await U.updateOne({ id: user.id }, { $set: { goal: Math.min(1000, Math.max(10, Math.round(+b.n || 100))) } }); return send(200, { ok: 1 }); }
       if (a === "fav") {
         const k = str(b.e, 80).replace(/[.$]/g, "");
