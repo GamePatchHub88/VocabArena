@@ -8,7 +8,8 @@ const verify = t => { try { const [b, s] = t.split("."), e = mac(b); if (s.lengt
 const hp = (p, s = crypto.randomBytes(16).toString("hex")) => s + ":" + crypto.scryptSync(p, s, 32).toString("hex");
 const cp = (p, h) => { try { const [s, k] = h.split(":"); return crypto.timingSafeEqual(Buffer.from(hp(p, s).split(":")[1], "hex"), Buffer.from(k, "hex")); } catch { return false; } };
 const toU = D => D.map(u => ({ n: u[0], w: u[1].split(";").map(p => { const i = p.indexOf("="); return { e: p.slice(0, i), a: p.slice(i + 1) }; }) }));
-const strip = ({ hash, _id, ln, ...r }) => r;
+const vf = u => u.role === "admin" ? u.verified !== false : u.verified === true;   // شارة التوثيق: افتراضية للمشرف، وبمنح المشرف لغيره
+const strip = ({ hash, _id, ln, ...r }) => ({ ...r, verified: vf(r) });
 const stripA = u => ({ ...strip(u), av: undefined, hasAv: !!u.av });   // قائمة المشرف بدون الصور الثقيلة
 const str = (v, n) => String(v ?? "").slice(0, n);
 const clean = secs => (Array.isArray(secs) ? secs : []).slice(0, 30).map(s => ({
@@ -67,7 +68,7 @@ module.exports = async (req, res) => {
         }),
         me: user && strip(user),
         my: user ? (await AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()).reverse() : [],
-        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "" }))
+        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u) }))
       };
       if (admin) {
         out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(stripA);
@@ -120,6 +121,7 @@ module.exports = async (req, res) => {
       if (!t) return send(404, { error: "المستخدم غير موجود" });
       const admins = await U.countDocuments({ role: "admin" });
       if (a === "role") { if (t.role === "admin" && admins < 2) return send(400, { error: "لا بد من وجود مشرف واحد على الأقل" }); await U.updateOne({ id: t.id }, { $set: { role: t.role === "admin" ? "user" : "admin" } }); }
+      else if (a === "ver") await U.updateOne({ id: t.id }, { $set: { verified: !vf(t) } });
       else if (a === "ban") { if (t.id === user.id) return send(400, { error: "لا يمكن" }); await U.updateOne({ id: t.id }, { $set: { banned: !t.banned } }); }
       else if (a === "rpw") { if (String(b.p || "").length < 6) return send(400, { error: "كلمة المرور قصيرة" }); await U.updateOne({ id: t.id }, { $set: { hash: hp(String(b.p)) } }); }
       else if (a === "du") { if (t.id === user.id || (t.role === "admin" && admins < 2)) return send(400, { error: "لا يمكن" }); await U.deleteOne({ id: t.id }); await AT.deleteMany({ uid: t.id }); }
