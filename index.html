@@ -124,14 +124,121 @@ footer{margin-top:34px;text-align:center;color:var(--mu);font-size:.9rem}footer 
 @media(max-width:820px){.land{grid-template-columns:1fr;gap:26px}.land .lead{max-width:none}}
 @media(max-width:480px){.stats{gap:6px}.opts{gap:8px}.op{min-height:76px;font-size:.98rem}main{padding:12px 14px 32px}.logo{font-size:1.15rem}.logo svg{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== منصة تعليمية: الهيكل ===== */
+:root{--bg:#F4F7FC;--ln:#E2E8F3;--acc:#12B886;--sh:0 1px 2px rgba(18,26,58,.04),0 8px 24px -14px rgba(18,26,58,.18)}
+:root[data-theme="dark"]{--bg:#0A1030;--sf:#121A40;--ln:#263060;--acc:#34D399}
+body{padding:0}
+.shell{min-height:100vh}
+.side{display:none;position:fixed;inset-block:0;inset-inline-start:0;width:252px;background:var(--sf);border-inline-end:1.5px solid var(--ln);padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;flex-direction:column;gap:18px;z-index:6}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.sidefoot{margin-top:auto}
+.nv{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-radius:12px;background:none;color:var(--mu);font:600 .98rem "Readex Pro",Cairo,sans-serif;cursor:pointer;text-align:start;transition:background .15s,color .15s}
+.nv:hover{background:var(--bg);color:var(--ink)}
+.nv.on{background:var(--pri-s);color:var(--pri)}
+:root[data-theme="dark"] .nv.on{color:var(--gold)}
+.nv .ic{width:21px;height:21px}
+.shell.in .side{display:flex}
+.content{min-height:100vh;display:flex;flex-direction:column}
+.shell.in .content{margin-inline-start:252px}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px;background:var(--sf);border-bottom:1.5px solid var(--ln)}
+.shell.in .topbar #lg{display:none}
+#pt{display:none;font-weight:700;font-size:1.1rem}.shell.in #pt{display:block}
+.chipu{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:600 .9rem "Readex Pro",Cairo,sans-serif;cursor:pointer;max-width:170px}
+.chipu .nm{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtns{display:flex;gap:8px;align-items:center}
+#app{width:100%;max-width:1100px;margin:0 auto;padding:24px 24px 24px;flex:1}
+#app.narrow{max-width:740px}#app.mid{max-width:880px}#app.land-w{max-width:1100px}
+.tabbar{display:none}
+.content footer{margin:10px 0 24px}
+@media(max-width:899px){
+ .shell.in .side{display:none}.shell.in .content{margin-inline-start:0;padding-bottom:78px}
+ .shell.in .topbar #lg{display:flex}.shell.in #pt{display:none}
+ .shell.in .tabbar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:7;background:var(--sf);border-top:1.5px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:2px}
+ .tabbar .nv{flex-direction:column;gap:2px;padding:6px 4px;font-size:.7rem;justify-content:center;align-items:center;text-align:center;flex:1}
+ .topbar{padding-inline:14px}#app{padding:16px 14px}
+ .chipu .nm{display:none}.chipu{padding:3px}
+}
+.logo{font-size:1.25rem}
+.av{width:var(--s,40px);height:var(--s,40px);border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font:800 calc(var(--s,40px)*.42) "Bricolage Grotesque",sans-serif;color:#fff;background:var(--c,#2B3FD6);flex:none}
+/* لوحة الطالب */
+.dg{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.dg>*{grid-column:span 12;min-width:0}
+@media(min-width:900px){.c7{grid-column:span 7!important}.c5{grid-column:span 5!important}.c4{grid-column:span 4!important}.c8{grid-column:span 8!important}}
+.welcome{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--pri);border-color:var(--pri);color:#fff}
+:root[data-theme="dark"] .welcome{background:#1E2A7A;border-color:#1E2A7A}
+.welcome h1{color:#fff;margin:0}.welcome .sub{color:#D3D9FF}
+.welcome .av{border:3px solid rgba(255,255,255,.4)}
+.welcome .lvb{flex:1;min-width:200px}
+.welcome .bar{background:rgba(255,255,255,.25);margin:8px 0 0}.welcome .bar i{background:var(--gold)}
+.qa{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;width:100%}
+.qa button{display:inline-flex;gap:8px;align-items:center;padding:10px 16px;border-radius:12px;border:0;background:#fff;color:#121A3A;font:700 .9rem "Readex Pro",Cairo,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.qa button.s2{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--sf);border:1.5px solid var(--ln);box-shadow:var(--sh)}
+.kpi .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--k,#E9ECFF);color:var(--kc,#2B3FD6);flex:none}
+.kpi .ico .ic{width:22px;height:22px}
+.kpi b{display:block;font:800 1.35rem/1.2 "Bricolage Grotesque",Outfit,sans-serif}.kpi small{display:block}
+.card h3{margin:0 0 12px;font-size:1.02rem}
+.wk{display:flex;align-items:flex-end;gap:8px;height:150px}
+.wk div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:.72rem;color:var(--mu)}
+.wk i{display:block;width:100%;max-width:40px;min-height:4px;border-radius:8px 8px 3px 3px;background:var(--pri-s);border:1.5px solid var(--pri)}
+:root[data-theme="dark"] .wk i{border-color:var(--pri)}
+.wk .td i{background:var(--gold);border-color:var(--gold-d)}.wk b{color:var(--ink);font-size:.72rem}
+.gring{width:128px;height:128px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--ln) 0)}
+.gring div{width:100px;height:100px;border-radius:50%;background:var(--sf);display:grid;place-items:center;text-align:center;line-height:1.2;font:800 1.5rem "Bricolage Grotesque",sans-serif}
+.gring small{display:block;font:500 .7rem "Readex Pro",sans-serif}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.bdg>div{text-align:center;padding:14px 6px;border-radius:16px;border:1.5px solid var(--ln);font-size:.82rem;font-weight:600}
+.bdg .m{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px;background:var(--gold);color:#121A3A;box-shadow:0 3px 0 var(--gold-d)}
+.bdg .off{opacity:.5}.bdg .off .m{background:var(--ln);color:var(--mu);box-shadow:none}
+/* المقررات */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.course{border-radius:18px;overflow:hidden;background:var(--sf);border:1.5px solid var(--ln);box-shadow:var(--sh)}
+.course .ban{height:96px;display:grid;place-items:center;background:var(--c);color:#fff;position:relative}
+.course .ban .ic{width:40px;height:40px}
+.course .bd{padding:14px 16px 16px}.course .bd b{display:block;font-size:1.05rem}
+.course .go{margin-top:12px;padding:10px;font-size:.95rem}
+.course.off{opacity:.6}.course.off .ban{background:var(--mu)}
+/* الحساب */
+.pf{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.avw{position:relative}
+.cam{position:absolute;inset-block-end:0;inset-inline-end:0;width:36px;height:36px;border-radius:50%;border:3px solid var(--sf);background:var(--pri);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+:root[data-theme="dark"] .cam{background:var(--gold);color:#121A3A}
+.cam .ic{width:17px;height:17px}
+.stack>*+*{margin-top:16px}
+/* بطاقات المراجعة */
+.fc2{text-align:center}
+.fh{display:flex;justify-content:space-between;align-items:center}
+.fav.on .ic svg{fill:var(--gold);stroke:var(--gold-d)}
+.fbody{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;cursor:pointer;border-radius:16px;margin:10px 0;animation:pop .25s ease-out}
+.fw{font:800 clamp(2.2rem,9vw,3.4rem)/1.25 "Bricolage Grotesque",Outfit,sans-serif;letter-spacing:-.02em;word-break:break-word}
+.fw.ar{font-family:"Readex Pro",Cairo,sans-serif;font-weight:700;color:var(--pri)}
+:root[data-theme="dark"] .fw.ar{color:var(--gold)}
+.fa{margin-bottom:4px}
+/* المتصدرون */
+.tabs2{display:flex;gap:8px;margin:14px 0}
+.rk .vx{font:800 1.1rem "Bricolage Grotesque",sans-serif}
+.rk:nth-child(2)>b:first-child{background:#CBD2E6;color:#121A3A}.rk:nth-child(3)>b:first-child{background:#E5B088;color:#121A3A}
+/* الصفحة الرئيسية للزائر */
+.hp{background:#1F2FB0;color:#fff;border-radius:26px;padding:34px}
+.hp h1{color:#fff}.hp .lead{color:#D6DBFF}
+.hp .mean{background:#fff;color:#121A3A}
+.hp .facts span{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}.hp .facts .ic{color:var(--gold)}
+.land{padding-top:6px}
+.how{margin:26px 0 6px}
+.how div{box-shadow:var(--sh)}
+.how .ic{padding:0}
+.kpi,.how div,.course,.card{transition:none}
 </style>
 </head>
 <body>
-<main>
-<header><div class="logo" id="lg" data-a="v" data-v="land" role="link" tabindex="0"></div><div class="hbtns"><span id="hb" style="display:contents"></span><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button></div></header>
+<div class="shell out" id="shell">
+<aside class="side" id="side"><div class="logo" id="lg2" data-a="v" data-v="dash" role="link" tabindex="0"></div><nav id="nav"></nav><div class="sidefoot"><button class="nv" data-a="out"><i data-i=logout></i><span>تسجيل الخروج</span></button></div></aside>
+<div class="content"><div class="topbar"><div class="logo" id="lg" data-a="v" data-v="land" role="link" tabindex="0"></div><div id="pt"></div><div class="hbtns"><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="hb" style="display:contents"></span></div></div>
 <div id="app"></div>
-<footer>تطوير <a href="https://mhcompany.vercel.app" target="_blank" rel="noopener">محمد أحمد حلمي</a></footer>
-</main>
+<footer>تطوير <a href="https://mhcompany.vercel.app" target="_blank" rel="noopener">محمد أحمد حلمي</a></footer></div>
+<nav class="tabbar" id="tabbar"></nav>
+</div>
 <script>
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -162,34 +269,68 @@ const R=document.documentElement,setT=t=>{R.dataset.theme=t;$("#th").innerHTML=t
 setT(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
 $("#th").onclick=()=>setT(R.dataset.theme=="dark"?"light":"dark");
 /* ===== التنقل ===== */
+Object.assign(IC,{home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',cards:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 7V4h14v12h-4"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',medal:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',logout:'<path d="M9 4H4v16h5M16 8l4 4-4 4M20 12H9"/>'});
+ico();
+const PAL=["#2B3FD6","#0E9F6E","#E08A00","#D6336C","#7048E8","#0C8599"];
+const av=(u,s=40)=>{const c=PAL[(u&&u.name?[...u.name].reduce((a,ch)=>a+ch.charCodeAt(0),0):0)%PAL.length];return u&&u.av?`<img class="av" style="--s:${s}px" src="${esc(u.av)}" alt="">`:`<span class="av" style="--s:${s}px;--c:${c}">${esc((u&&u.name||"?").slice(0,1).toUpperCase())}</span>`};
 const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/><rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/><path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#121A3A"/><rect x="20" y="49" width="24" height="4" rx="2" fill="#2B3FD6"/></svg>';
-let CV="land";
-function head(){const m=me();$("#hb").innerHTML=m?`<button class="ib" data-a="v" data-v="board" title="المتصدرون" aria-label="المتصدرون"><i data-i=trophy></i></button><button class="ib" data-a="v" data-v="prof" title="حسابي" aria-label="حسابي"><i data-i=user></i></button>${m.role=="admin"?'<button class="ib" data-a="v" data-v="admin" title="الإدارة" aria-label="الإدارة"><i data-i=gear></i></button>':""}`:"";$("#lg").innerHTML=LOGO+"<span>"+esc(cfg.site)+"</span>";document.title=cfg.site+" – تسميع كلمات الثانوية"}
-function v(n){if(!ME)n="land";CV=n;clearInterval(S.iv);S.on=false;head();app.className=(n=="land"||n=="admin")?"":"narrow";window.scrollTo(0,0);V[n]()}
-/* ===== الرئيسية ===== */
+let CV="land",BT="all",ST={};
+const NAV=[["dash","home","لوحة التحكم"],["crs","book","المقررات"],["board","trophy","المتصدرون"],["prof","user","حسابي"]];
+const ACTV={home:"crs",study:"crs",res:"crs"};
+const TTL={dash:"لوحة التحكم",crs:"المقررات",home:"إعداد الاختبار",study:"بطاقات المراجعة",board:"المتصدرون",prof:"حسابي",admin:"لوحة الإدارة",res:"النتيجة"};
+function head(){const m=me();$("#shell").className="shell "+(m?"in":"out");
+const items=m?NAV.concat(m.role=="admin"?[["admin","gear","الإدارة"]]:[]):[],on=ACTV[CV]||CV;
+const h=items.map(([k,i,l])=>`<button class="nv ${on==k?"on":""}" data-a="v" data-v="${k}"><i data-i="${i}"></i><span>${l}</span></button>`).join("");
+$("#nav").innerHTML=h;$("#tabbar").innerHTML=h;
+$("#hb").innerHTML=m?`<button class="chipu" data-a="v" data-v="prof" aria-label="حسابي">${av(m,34)}<em class="nm">${esc(m.name)}</em></button>`:"";
+$("#pt").textContent=TTL[CV]||"";
+const lg=LOGO+"<span>"+esc(cfg.site)+"</span>";$("#lg").innerHTML=lg;$("#lg2").innerHTML=lg;document.title=cfg.site+" – تسميع كلمات الثانوية"}
+function v(n){if(!ME)n="land";else if(n=="land")n="dash";CV=n;clearInterval(S.iv);S.on=false;head();app.className=({home:"narrow",study:"narrow",res:"narrow",board:"mid",prof:"mid"})[n]||"";window.scrollTo(0,0);V[n]()}
 const V={};
+const dk=t=>new Date(t).toDateString();
+function stats(){const my=MYATT,days=new Set(my.map(a=>dk(a.ts)));let st=0,d=new Date();if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);while(days.has(d.toDateString())){st++;d.setDate(d.getDate()-1)}
+const tn=my.reduce((s,a)=>s+a.n,0),tok=my.reduce((s,a)=>s+a.ok,0);
+const wk=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-(6-i));return{l:x.toLocaleDateString("ar-EG",{weekday:"short"}),x:my.filter(a=>dk(a.ts)==x.toDateString()).reduce((s,a)=>s+a.sc,0),t:i==6}});
+return{n:my.length,acc:tn?Math.round(tok/tn*100):0,time:my.reduce((s,a)=>s+a.tot,0),best:Math.max(0,...my.map(a=>a.sc)),streak:st,today:wk[6].x,wk,perfect:my.some(a=>a.n>=10&&a.ok==a.n),fast:my.some(a=>a.n>=10&&a.avg>0&&a.avg<3)}}
+const BADGES=(s,m)=>[["play","أول اختبار",s.n>=1],["target","١٠ اختبارات",s.n>=10],["medal","نتيجة كاملة",s.perfect],["flame","٣ أيام متتالية",s.streak>=3],["flame","أسبوع متواصل",s.streak>=7],["bolt","إجابات سريعة",s.fast],["star","٥ كلمات مفضلة",Object.keys(m.fav||{}).length>=5],["trophy","المستوى ٥",lvl(m.xp||0)>=5]];
+const hist=(my,k)=>`<div class="tw"><table><tr><th>التاريخ</th><th>النتيجة</th><th>النقاط</th><th>الوقت</th><th>متوسط/سؤال</th></tr>${my.slice(-k).reverse().map(a=>`<tr><td>${new Date(a.ts).toLocaleDateString("ar-EG")}</td><td>${a.ok}/${a.n}</td><td>${a.sc}</td><td>${fmt(a.tot)}</td><td>${a.avg}ث</td></tr>`).join("")}</table></div>`;
+const firstSec=pred=>secs.filter(x=>x.avail&&x.units.length).find(x=>!pred||x.units.some(u=>u.w.some(pred)));
+const useSec=sc=>{cur=sc.id;units=sc.units;P.sel=new Set(units.map((_,i)=>i))};
+const enter=id=>{useSec(secs.find(x=>x.id==id));v("home")};
+/* ===== الزائر ===== */
 const authForm=()=>{const li=authMode=="in";return `<span class="lock"><i data-i=lock></i> الدخول مطلوب للبدء</span><h1>${li?"سجّل دخولك":"أنشئ حسابك"}</h1><p class="sub">${li?"ادخل لتبدأ الاختبارات وتُحفظ نتائجك.":"اختر اسماً وكلمة مرور، وابدأ في أقل من دقيقة."}</p><h2>اسم المستخدم</h2><input id="un" autocomplete="username" dir="ltr"><h2>كلمة المرور</h2><input id="pw" type="password" autocomplete="${li?"current-password":"new-password"}" dir="ltr"><div class="err" id="er" role="alert"></div><button class="go" data-a="auth" style="margin-top:6px">${li?"دخول":"إنشاء الحساب"}</button>${li&&!cfg.reg?"":`<p class="sub" style="text-align:center;margin-top:12px"><button class="lnk" data-a="sw">${li?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجّل دخولك"}</button></p>`}`};
-const secCards=g=>secs.map(x=>`<button class="sec ${x.avail?"":"off"}" data-a="${x.avail?(g?"gate":"ent"):"soon"}" data-id="${x.id}"><i data-i="${x.avail?(g?"lock":"book"):"lock"}"></i><b>${esc(x.n)}</b><small>${x.avail?(x.uc||0)+" وحدات"+(g?" · سجّل دخولك لفتحه":""):"قريباً"}</small></button>`).join("");
-V.land=()=>{const m=me();
-if(!m){app.innerHTML=`<section class="land"><div><h1>ادخل الحلبة وتسمّع كلمات الثانوية</h1><p class="lead">اختبارات سريعة من كراس التسميع. كل إجابة صحيحة تكسبك نقاطاً، وكل ثانية توفرها تزيدها.</p><div class="tiles" aria-hidden="true">${[..."HERITAGE"].map((c,i)=>`<span class="tile" style="--i:${i}">${c}</span>`).join("")}</div><span class="mean"><i data-i=book></i> تراث</span><div class="facts"><span><i data-i=clock></i> نحسب زمن كل إجابة</span><span><i data-i=target></i> نجمع كلماتك الضعيفة</span><span><i data-i=trophy></i> لوحة المتصدرين</span></div></div><div class="card gate">${authForm()}</div></section><h2 id="secs">الأقسام الدراسية</h2><div class="sg">${secCards(true)}</div>`;return}
-const xp=m.xp||0,wk=Object.keys(m.weak||{}).length;
-app.innerHTML=`<div class="dash"><div><h1>أهلاً ${esc(m.name)}</h1><p class="sub">اختر قسماً وابدأ جولتك.</p></div><div class="lv"><div class="lvr"><span>المستوى ${lvl(xp)}</span><span>${xp} XP</span></div><div class="bar"><i style="width:${xp%200/2}%"></i></div></div></div>
-<div class="sg" id="secs">${secCards(false)}</div>
-${wk?`<button class="go ghost" data-a="weakany" style="max-width:360px"><i data-i=target></i> تدريب على نقاط ضعفي (${wk} كلمة)</button>`:""}`};
-const enter=id=>{cur=id;units=secs.find(x=>x.id==id).units;P.sel=new Set(units.map((_,i)=>i));v("home")};
-
-V.home=()=>{const sc=secs.find(x=>x.id==cur);if(!sc)return v("land");units=sc.units;const m=me(),wk=m?Object.keys(m.weak||{}).length:0;
-app.innerHTML=`<div class="card"><h1>${m?"أهلاً "+esc(m.name)+" ":"جاهز للتحدي؟ "}</h1><p class="sub">${esc(sc.n)}</p>
-${m?"":'<p class="sub" style="margin-top:8px"> <button class="lnk" data-a="v" data-v="auth">سجّل دخولك</button> لحفظ نتائجك وتظهر في لوحة المتصدرين</p>'}
+V.auth=()=>{app.innerHTML=`<div class="card gate">${authForm()}</div>`};
+V.land=()=>{app.innerHTML=`<section class="land"><div class="hp"><h1>تعلّم كلمات الثانوية بطريقة منظمة</h1><p class="lead">اختبارات وبطاقات مراجعة من كراس التسميع، ولوحة تحكم تتابع تقدمك يوماً بيوم.</p><div class="tiles" aria-hidden="true">${[..."HERITAGE"].map((c,i)=>`<span class="tile" style="--i:${i}">${c}</span>`).join("")}</div><span class="mean"><i data-i=book></i> تراث</span><div class="facts"><span><i data-i=clock></i> نحسب زمن كل إجابة</span><span><i data-i=target></i> نجمع كلماتك الضعيفة</span><span><i data-i=trophy></i> لوحة المتصدرين</span></div></div><div class="card gate">${authForm()}</div></section>
+<div class="how"><div><i data-i=chart></i><b>لوحة تحكم الطالب</b><small>الهدف اليومي، أيام التتابع، ونشاطك خلال الأسبوع.</small></div><div><i data-i=cards></i><b>بطاقات المراجعة</b><small>اقلب البطاقة، احفظ الكلمة، وأضف الصعب إلى المفضلة.</small></div><div><i data-i=medal></i><b>شارات ومستويات</b><small>كل اختبار يرفع مستواك ويفتح شارات جديدة.</small></div></div>
+<h2>المقررات</h2><div class="cg">${secs.map((x,i)=>`<button class="course ${x.avail?"":"off"}" style="text-align:start;padding:0;font:inherit;color:inherit;cursor:pointer" data-a="${x.avail?"gate":"soon"}"><div class="ban" style="--c:${PAL[i%PAL.length]}"><i data-i="lock"></i></div><div class="bd"><b>${esc(x.n)}</b><small>${x.avail?(x.uc||0)+" وحدات · سجّل دخولك لفتحه":"قريباً"}</small></div></button>`).join("")}</div>`};
+/* ===== لوحة الطالب ===== */
+V.dash=()=>{const m=me(),s=stats(),xp=m.xp||0,goal=m.goal||100,gp=Math.min(100,Math.round(s.today/goal*100)),wk=Object.keys(m.weak||{}).length,fv=Object.keys(m.fav||{}).length,mx=Math.max(1,...s.wk.map(d=>d.x)),bd=BADGES(s,m);
+const K=(i,c,bg,n,l)=>`<div class="kpi"><div class="ico" style="--k:${bg};--kc:${c}"><i data-i="${i}"></i></div><div><b>${n}</b><small>${l}</small></div></div>`;
+app.innerHTML=`<div class="dg"><div class="card welcome"><div class="wl1">${av(m,68)}</div><div class="lvb"><h1>أهلاً ${esc(m.name)}</h1><p class="sub">المستوى ${lvl(xp)} · ${xp} نقطة · تبقى ${200-xp%200} للمستوى التالي</p><div class="bar"><i style="width:${xp%200/2}%"></i></div></div>
+<div class="qa"><button data-a="quick"><i data-i=play></i> اختبار سريع</button><button class="s2" data-a="qstudy"><i data-i=cards></i> بطاقات المراجعة</button>${wk?`<button class="s2" data-a="weakall"><i data-i=target></i> كلماتي الضعيفة (${wk})</button>`:""}${fv?`<button class="s2" data-a="favall"><i data-i=star></i> المفضلة (${fv})</button>`:""}</div></div>
+<div class="kpis">${K("flame","#E5484D","#FFE9EA",s.streak,"أيام متتالية")}${K("target","#0E9F6E","#DDF7EC",s.acc+"%","الدقة")}${K("note","#2B3FD6","#E9ECFF",s.n,"اختبار")}${K("clock","#C98A00","#FFF3D1",fmt(s.time),"وقت التعلم")}</div>
+<div class="card c4"><h3>هدف اليوم</h3><div class="gring" style="--p:${gp}"><div>${gp}%<small>${s.today}/${goal}</small></div></div><p class="sub" style="text-align:center">${gp>=100?"أنجزت هدف اليوم":"بقي "+(goal-s.today)+" نقطة لإنجاز هدف اليوم"}</p></div>
+<div class="card c8"><h3>نشاطك في آخر ٧ أيام</h3><div class="wk">${s.wk.map(d=>`<div class="${d.t?"td":""}"><b>${d.x||""}</b><i style="height:${Math.max(3,d.x/mx*100)}%"></i>${d.l}</div>`).join("")}</div></div>
+<div class="card"><h3>الشارات (${bd.filter(b=>b[2]).length}/${bd.length})</h3><div class="bdg">${bd.map(([i,l,on])=>`<div class="${on?"":"off"}"><div class="m"><i data-i="${i}"></i></div>${l}</div>`).join("")}</div></div>
+<div class="card"><h3>آخر الاختبارات</h3>${s.n?hist(MYATT,5):'<p class="sub">لم تخض أي اختبار بعد. ابدأ باختبار سريع.</p>'}</div></div>`};
+/* ===== المقررات ===== */
+V.crs=()=>{app.innerHTML=`<h1>المقررات</h1><p class="sub">اختر قسماً لتبدأ الاختبار أو المراجعة بالبطاقات.</p><div class="cg">${secs.map((x,i)=>{const wc=x.units.reduce((s,u)=>s+u.w.length,0);return `<div class="course ${x.avail?"":"off"}"><div class="ban" style="--c:${PAL[i%PAL.length]}"><i data-i="${x.avail?"book":"lock"}"></i></div><div class="bd"><b>${esc(x.n)}</b><small>${x.avail?(x.uc||x.units.length)+" وحدات · "+wc+" كلمة":"قريباً"}</small>${x.avail?`<button class="go" data-a="ent" data-id="${x.id}">ابدأ</button>`:""}</div></div>`}).join("")}</div>`};
+V.home=()=>{const sc=secs.find(x=>x.id==cur);if(!sc)return v("crs");units=sc.units;const m=me(),wk=Object.keys(m.weak||{}).length,fv=pool().filter(w=>m.fav&&m.fav[w.e]).length;
+app.innerHTML=`<button class="lnk" data-a="v" data-v="crs">العودة إلى المقررات</button><div class="card"><h1>${esc(sc.n)}</h1><p class="sub">اختر ما تريد مراجعته ثم ابدأ.</p>
 <h2>اختر الوحدات</h2><div class="chips">${units.map((u,i)=>`<button class="chip ${P.sel.has(i)?"on":""}" data-a="u" data-i="${i}">${esc(u.n.split(":")[0])}</button>`).join("")}<button class="chip" data-a="all">الكل</button></div>
 <h2>نوع الأسئلة</h2><div class="chips">${[["ea","English ← عربي"],["ae","عربي ← English"],["mx","مختلط"]].map(([k,l])=>`<button class="chip ${P.mode==k?"on":""}" data-a="m" data-k="${k}">${l}</button>`).join("")}</div>
 <h2>عدد الأسئلة</h2><div class="chips">${[10,20,30,999].map(n=>`<button class="chip ${P.cnt==n?"on":""}" data-a="c" data-n="${n}">${n==999?"كل الكلمات":n}</button>`).join("")}</div>
 <p class="sub" style="margin-top:16px"><i data-i=clock></i> نحسب زمن إجابتك على كل سؤال، والإجابة الأسرع تمنحك نقاطاً أكثر.</p>
-<button class="go" data-a="go">ابدأ الاختبار <i data-i=play></i></button>
-${wk?`<button class="go ghost" data-a="weak"><i data-i=target></i> تدريب على نقاط ضعفي (${wk} كلمة)</button>`:""}</div>`};
+<div class="row"><button class="go" data-a="go">ابدأ الاختبار <i data-i=play></i></button><button class="go ghost" data-a="study"><i data-i=cards></i> بطاقات المراجعة</button></div>
+${wk?`<button class="go ghost" data-a="weak"><i data-i=target></i> تدريب على نقاط ضعفي (${wk} كلمة)</button>`:""}${fv?`<button class="go ghost" data-a="fvs"><i data-i=star></i> تدريب على المفضلة (${fv})</button>`:""}</div>`};
+/* ===== بطاقات المراجعة ===== */
+V.study=()=>{if(!ST.q)return v("crs");
+if(ST.i>=ST.q.length){app.innerHTML=`<div class="card res"><h1>انتهت البطاقات</h1><p class="sub">عرفت ${ST.kn.length} من ${ST.q.length} كلمة</p><div class="grid" style="margin-top:14px"><div class="st"><b>${ST.kn.length}</b>أعرفها</div><div class="st"><b>${ST.rv.length}</b>تحتاج مراجعة</div></div>${ST.rv.length?`<h2>كلمات للمراجعة</h2><div class="wl">${ST.rv.map(w=>`<div class="wi"><span>${esc(w.e)}</span><span>${esc(w.a)}</span></div>`).join("")}</div>`:""}<div class="row">${ST.rv.length?'<button class="go" data-a="stq">اختبرني فيها</button>':""}<button class="go ghost" data-a="study">إعادة</button><button class="go ghost" data-a="v" data-v="home">رجوع</button></div></div>`;return}
+const w=ST.q[ST.i],m=me(),f=m.fav&&m.fav[w.e],n=ST.q.length;
+app.innerHTML=`<div class="bar"><i style="width:${ST.i/n*100}%"></i></div><div class="card fc2"><div class="fh"><small>${ST.i+1} / ${n}</small><button class="ib fav ${f?"on":""}" data-a="fav" aria-label="المفضلة"><i data-i=star></i></button></div><div class="fbody" data-a="flip" role="button" tabindex="0">${ST.fl?`<small>المعنى</small><div class="fw ar">${esc(w.a)}</div>`:`<small>الكلمة</small><div class="fw" dir="ltr">${esc(w.e)}</div>`}</div><div class="fa"><button class="say" data-a="spk"><i data-i=vol></i> نطق</button></div>${ST.fl?`<div class="row"><button class="go ghost" data-a="rv">أراجعها</button><button class="go" data-a="kn">أعرفها</button></div>`:`<button class="go ghost" data-a="flip">أظهر المعنى</button>`}</div>`};
 /* ===== الاختبار ===== */
-function start(words){const q=sh(words).slice(0,P.cnt);if(q.length<1)return;S={q,i:0,sc:0,st:0,best:0,ok:0,wr:[],times:[],tl:P.tl,mode:P.mode,units:[...P.sel],T:0};ask()}
-function ask(){
+function start(words){CV="home";head();const q=sh(words).slice(0,P.cnt);if(q.length<1)return;S={q,i:0,sc:0,st:0,best:0,ok:0,wr:[],times:[],tl:P.tl,mode:P.mode,units:[...P.sel],T:0};ask()}
+function ask(){app.className="narrow";
 const w=S.q[S.i],dir=S.mode=="mx"?(Math.random()<.5?"ea":"ae"):S.mode,key=dir=="ea"?"a":"e",from=dir=="ea"?"e":"a",all=pool();
 const ds=sh(all.filter(x=>x[key]!=w[key]&&x.e!=w.e)).filter((x,i,a)=>a.findIndex(y=>y[key]==x[key])==i).slice(0,3);
 S.opts=sh([w,...ds]);S.cur=w;S.key=key;S.lock=false;S.on=true;const n=S.q.length;
@@ -224,16 +365,16 @@ ${S.wr.length?`<h2>كلمات تحتاج مراجعة</h2><div class="wl">${S.wr
 let x=0;const r=$(".ring"),t=setInterval(()=>{x+=2;r.style.setProperty("--p",Math.min(x,p));if(x>=p)clearInterval(t)},16);if(p>=70){sWin();burst(70)}};
 async function end(){const tot=S.times.reduce((a,b)=>a+b,0);if(ME){try{await api("act",{a:"att",sec:cur,sc:S.sc,ok:S.ok,n:S.q.length,tot:+tot.toFixed(1),avg:+(tot/S.q.length).toFixed(2),mode:S.mode,weak:ME.weak});await load()}catch(e){}}head();V.res()}
 function burst(n){const c=["#FFC533","#2B3FD6","#0E9F6E","#E5484D","#8E9BFF"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="fly";d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s;border-radius:${Math.random()>.5?"50%":"2px"}`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
-/* ===== الحسابات ===== */
-V.auth=()=>{app.innerHTML=`<div class="card gate">${authForm()}</div>`};
-V.prof=()=>{const m=me();if(!m)return v("auth");const my=MYATT,best=Math.max(0,...my.map(a=>a.sc)),acc=my.length?Math.round(my.reduce((s,a)=>s+a.ok,0)/my.reduce((s,a)=>s+a.n,0)*100):0,tt=my.reduce((s,a)=>s+a.tot,0),wk=Object.entries(m.weak||{}).sort((a,b)=>b[1]-a[1]);
-const xp=m.xp||0;app.innerHTML=`<div class="card"><h1><i data-i=user></i> ${esc(m.name)} ${m.role=="admin"?"<small>(مشرف)</small>":""}</h1><p class="sub">المستوى ${lvl(xp)} • ${xp} XP</p><div class="bar" style="margin-top:12px"><i style="width:${xp%200/2}%"></i></div>
-<div class="grid"><div class="st"><b>${my.length}</b>اختبار</div><div class="st"><b>${acc}%</b>الدقة</div><div class="st"><b>${best}</b>أعلى نتيجة</div><div class="st"><b>${fmt(tt)}</b>وقت اللعب</div></div>
-<h2><i data-i=target></i> نقاط الضعف</h2>${wk.length?`<div class="wl">${wk.slice(0,30).map(([e,c])=>{const w=pool().find(x=>x.e==e);return`<div class="wi"><span>${esc(e)}</span><span>${w?esc(w.a):""} <i>×${c}</i></span></div>`}).join("")}</div><button class="go" data-a="weak">تدريب عليها</button>`:'<p class="sub">لا توجد كلمات ضعيفة بعد </p>'}
-<h2>آخر الاختبارات</h2><div class="tw"><table><tr><th>التاريخ</th><th>النتيجة</th><th>النقاط</th><th>الوقت</th><th>متوسط/سؤال</th></tr>${my.slice(-8).reverse().map(a=>`<tr><td>${new Date(a.ts).toLocaleDateString("ar-EG")}</td><td>${a.ok}/${a.n}</td><td>${a.sc}</td><td>${fmt(a.tot)}</td><td>${a.avg}ث</td></tr>`).join("")}</table></div>
-<div class="row"><button class="go ghost" data-a="cpw">تغيير كلمة المرور</button><button class="go ghost" data-a="out">تسجيل الخروج</button></div></div>`};
-V.board=()=>{const m=me(),rows=board.map(r=>({u:r,xp:r.xp,best:r.best,n:r.n}));
-app.innerHTML=`<div class="card"><h1><i data-i=trophy></i> لوحة المتصدرين</h1><p class="sub">الترتيب حسب مجموع النقاط</p><div style="margin-top:14px">${rows.length?rows.map((r,i)=>`<div class="rk ${m&&m.id==r.u.id?"me":""}"><b>${i+1}</b><span class="g">${esc(r.u.name)}<br><small class="sub">المستوى ${lvl(r.xp)} • ${r.n} اختبار • أعلى نتيجة ${r.best}</small></span><b>${r.xp}</b></div>`).join(""):'<p class="sub">لا يوجد لاعبون بعد. كن الأول!</p>'}</div></div>`};
+/* ===== الحساب والمتصدرون ===== */
+V.prof=()=>{const m=me(),s=stats(),xp=m.xp||0,goal=m.goal||100,wk=Object.entries(m.weak||{}).sort((a,b)=>b[1]-a[1]);
+app.innerHTML=`<div class="stack"><div class="card pf"><div class="avw">${av(m,104)}<button class="cam" data-a="pickav" aria-label="تغيير الصورة"><i data-i=camera></i></button><input type="file" id="avf" accept="image/*" hidden></div><div><h1>${esc(m.name)}${m.role=="admin"?" <small>(مشرف)</small>":""}</h1><p class="sub">المستوى ${lvl(xp)} · ${xp} نقطة</p>${m.av?'<button class="sm" style="margin:8px 0 0" data-a="rmav">حذف الصورة</button>':'<p class="sub" style="margin-top:6px">أضف صورة لتظهر في لوحة المتصدرين.</p>'}</div></div>
+<div class="kpis"><div class="st"><b>${s.n}</b>اختبار</div><div class="st"><b>${s.acc}%</b>الدقة</div><div class="st"><b>${s.best}</b>أعلى نتيجة</div><div class="st"><b>${s.streak}</b>أيام متتالية</div></div>
+<div class="card"><h3>الهدف اليومي (نقاط)</h3><div class="chips">${[50,100,200,300].map(n=>`<button class="chip ${goal==n?"on":""}" data-a="goal" data-n="${n}">${n}</button>`).join("")}</div></div>
+<div class="card"><h3><i data-i=target></i> نقاط الضعف</h3>${wk.length?`<div class="wl">${wk.slice(0,30).map(([e,c])=>{return`<div class="wi"><span>${esc(e)}</span><span><i>×${c}</i></span></div>`}).join("")}</div><button class="go" data-a="weakall">تدريب عليها</button>`:'<p class="sub">لا توجد كلمات ضعيفة بعد.</p>'}</div>
+<div class="card"><h3>سجل الاختبارات</h3>${s.n?hist(MYATT,15):'<p class="sub">لا توجد اختبارات بعد.</p>'}</div>
+<div class="row"><button class="go ghost" data-a="cpw">تغيير كلمة المرور</button><button class="go ghost" data-a="out"><i data-i=logout></i> تسجيل الخروج</button></div></div>`};
+V.board=()=>{const m=me(),k=BT=="wk"?"wx":"xp",rows=[...board].sort((a,b)=>(b[k]||0)-(a[k]||0)).filter(r=>BT=="all"||r.wx>0).slice(0,20);
+app.innerHTML=`<div class="card"><h1><i data-i=trophy></i> المتصدرون</h1><div class="tabs2"><button class="chip ${BT=="all"?"on":""}" data-a="bt" data-k="all">كل الوقت</button><button class="chip ${BT=="wk"?"on":""}" data-a="bt" data-k="wk">هذا الأسبوع</button></div>${rows.length?rows.map((r,i)=>`<div class="rk ${m&&m.id==r.id?"me":""}"><b>${i+1}</b>${av(r,38)}<span class="g">${esc(r.name)}<br><small>المستوى ${lvl(r.xp)} · ${r.n} اختبار · أعلى نتيجة ${r.best}</small></span><b class="vx">${r[k]||0}</b></div>`).join(""):'<p class="sub">لا يوجد نشاط بعد. كن الأول!</p>'}</div>`};
 /* ===== لوحة الإدارة ===== */
 V.admin=()=>{const m=me();if(!m||m.role!="admin")return v("home");
 const tabs=[["over","<i data-i=chart></i> نظرة عامة"],["usr","<i data-i=users></i> المستخدمون"],["wrd","<i data-i=book></i> الكلمات"],["res","<i data-i=note></i> النتائج"],["set","<i data-i=gear></i> الإعدادات"]];let h="";
@@ -250,6 +391,23 @@ const warn="";
 app.innerHTML=`<div class="card"><h1><i data-i=gear></i> لوحة الإدارة</h1>${warn}<div class="tabs">${tabs.map(([k,l])=>`<button class="chip ${A.t==k?"on":""}" data-a="tab" data-k="${k}">${l}</button>`).join("")}</div>${h}</div>`;
 };
 /* ===== الأوامر ===== */
+const cropAv=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=112;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};im.onerror=()=>no(new Error("تعذر قراءة الصورة"));im.src=u});
+document.addEventListener("change",async e=>{if(e.target.id!="avf"||!e.target.files[0])return;try{await api("act",{a:"avatar",img:await cropAv(e.target.files[0])});await load();head();V.prof()}catch(er){alert(er.message)}});
+const ACTX={
+quick:()=>{const sc=firstSec();if(!sc)return alert("لا توجد أقسام متاحة بعد");useSec(sc);P.cnt=10;P.mode="mx";ACT.go()},
+qstudy:()=>{const sc=firstSec();if(!sc)return alert("لا توجد أقسام متاحة بعد");useSec(sc);ACT.study()},
+weakall:()=>{const m=me(),sc=firstSec(w=>m.weak&&m.weak[w.e]);if(!sc)return;useSec(sc);ACT.weak()},
+favall:()=>{const m=me(),sc=firstSec(w=>m.fav&&m.fav[w.e]);if(!sc)return;useSec(sc);ACT.fvs()},
+fvs:()=>{const m=me(),p=pool().filter(w=>m.fav&&m.fav[w.e]);if(p.length){P.cnt=999;start(p)}},
+study:()=>{if(!ME)return v("land");const p=pool().filter(w=>P.sel.has(w.u));if(!p.length)return alert("اختر وحدة بها كلمات");ST={q:sh(p),i:0,fl:false,kn:[],rv:[]};v("study")},
+flip:()=>{ST.fl=!ST.fl;V.study()},spk:()=>speak(ST.q[ST.i].e),
+kn:()=>{ST.kn.push(ST.q[ST.i]);ST.i++;ST.fl=false;V.study()},rv:()=>{ST.rv.push(ST.q[ST.i]);ST.i++;ST.fl=false;V.study()},
+fav:()=>{const m=me(),e=ST.q[ST.i].e;m.fav=m.fav||{};if(m.fav[e])delete m.fav[e];else m.fav[e]=1;api("act",{a:"fav",e}).catch(er=>alert(er.message));V.study()},
+stq:()=>{P.cnt=999;start(ST.rv.map(({e,a})=>({e,a})))},
+pickav:()=>$("#avf").click(),rmav:()=>act({a:"avatar",img:""},()=>{head();V.prof()}),
+goal:d=>{ME.goal=+d.n;api("act",{a:"goal",n:+d.n}).catch(er=>alert(er.message));V.prof()},
+bt:d=>{BT=d.k;V.board()}
+};
 const dl=(n,t,ty)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
 const adm=()=>users.filter(u=>u.role=="admin").length;
 const ACT={
@@ -278,7 +436,8 @@ csv:()=>dl("results.csv","\ufeff"+["الطالب,التاريخ,صحيح,الع�
 cla:()=>{if(confirm("مسح كل النتائج؟"))act({a:"cla"},()=>V.admin())},
 sc:()=>{cfg.site=$("#cs").value.trim()||"Vocab Arena";cfg.sw=Math.min(60,Math.max(3,+$("#ct").value||10));cfg.reg=$("#cr").value=="1";save();head();alert("تم الحفظ")},
 bk:()=>dl("vocab-arena-backup.json",JSON.stringify({cfg,secs,users,att}),"application/json")};
-document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="lg")ACT.v({v:"land"})});
+Object.assign(ACT,ACTX);
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList&&e.target.classList.contains("logo"))ACT.v({v:"dash"})});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset)});
 document.addEventListener("change",e=>{{const a=e.target.dataset&&e.target.dataset.a;if(a=="su"){A.u=+e.target.value;V.admin()}if(a=="ss"){A.s=+e.target.value;A.u=0;V.admin()}}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&$("#pw")&&document.activeElement.tagName=="INPUT")ACT.auth()});

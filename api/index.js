@@ -9,6 +9,7 @@ const hp = (p, s = crypto.randomBytes(16).toString("hex")) => s + ":" + crypto.s
 const cp = (p, h) => { try { const [s, k] = h.split(":"); return crypto.timingSafeEqual(Buffer.from(hp(p, s).split(":")[1], "hex"), Buffer.from(k, "hex")); } catch { return false; } };
 const toU = D => D.map(u => ({ n: u[0], w: u[1].split(";").map(p => { const i = p.indexOf("="); return { e: p.slice(0, i), a: p.slice(i + 1) }; }) }));
 const strip = ({ hash, _id, ln, ...r }) => r;
+const stripA = u => ({ ...strip(u), av: undefined, hasAv: !!u.av });   // قائمة المشرف بدون الصور الثقيلة
 const str = (v, n) => String(v ?? "").slice(0, n);
 const clean = secs => (Array.isArray(secs) ? secs : []).slice(0, 30).map(s => ({
   id: str(s.id, 30), n: str(s.n, 60), avail: !!s.avail,
@@ -51,7 +52,12 @@ module.exports = async (req, res) => {
       const admin = user && user.role === "admin";
       const stats = await AT.aggregate([{ $group: { _id: "$uid", best: { $max: "$sc" }, n: { $sum: 1 } } }]).toArray();
       const sm = Object.fromEntries(stats.map(x => [x._id, x]));
-      const top = await U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray();
+      const wkA = await AT.aggregate([{ $match: { ts: { $gte: Date.now() - 7 * 864e5 } } }, { $group: { _id: "$uid", wx: { $sum: "$sc" } } }]).toArray();
+      const wm = Object.fromEntries(wkA.map(x => [x._id, x.wx]));
+      const topW = wkA.sort((a, b) => b.wx - a.wx).slice(0, 20).map(x => x._id);
+      const top0 = await U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray();
+      const have = new Set(top0.map(u => u.id)), more = topW.filter(i => !have.has(i));
+      const top = more.length ? top0.concat(await U.find({ id: { $in: more }, banned: { $ne: true } }).toArray()) : top0;
       const out = {
         cfg: cf.cfg,
         secs: cf.secs.map(s => {
@@ -61,10 +67,10 @@ module.exports = async (req, res) => {
         }),
         me: user && strip(user),
         my: user ? (await AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()).reverse() : [],
-        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0 }))
+        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "" }))
       };
       if (admin) {
-        out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(strip);
+        out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(stripA);
         out.att = (await AT.find({}).sort({ ts: -1 }).limit(500).toArray()).reverse();
       }
       return send(200, out);
@@ -78,6 +84,20 @@ module.exports = async (req, res) => {
         const weak = {}; Object.entries(b.weak || {}).slice(0, 500).forEach(([k, v]) => { if (+v > 0) weak[str(k, 80).replace(/[.$]/g, "")] = Math.min(99, +v | 0); });
         await AT.insertOne({ uid: user.id, name: user.name, sec: str(b.sec, 30), ts: Date.now(), sc, ok, n, tot: +b.tot || 0, avg: +b.avg || 0, mode: str(b.mode, 4) });
         await U.updateOne({ id: user.id }, { $inc: { xp: sc }, $set: { weak } });
+        return send(200, { ok: 1 });
+      }
+      if (a === "avatar") {
+        const img = String(b.img || "");
+        if (!img) { await U.updateOne({ id: user.id }, { $unset: { av: "" } }); return send(200, { ok: 1 }); }
+        if (img.length > 40000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img)) return send(400, { error: "الصورة غير صالحة أو كبيرة جداً" });
+        await U.updateOne({ id: user.id }, { $set: { av: img } }); return send(200, { ok: 1 });
+      }
+      if (a === "goal") { await U.updateOne({ id: user.id }, { $set: { goal: Math.min(1000, Math.max(10, Math.round(+b.n || 100))) } }); return send(200, { ok: 1 }); }
+      if (a === "fav") {
+        const k = str(b.e, 80).replace(/[.$]/g, "");
+        if (!k) return send(400, { error: "كلمة غير صالحة" });
+        if (user.fav && user.fav[k]) await U.updateOne({ id: user.id }, { $unset: { ["fav." + k]: "" } });
+        else { if (Object.keys(user.fav || {}).length >= 500) return send(400, { error: "وصلت للحد الأقصى للمفضلة" }); await U.updateOne({ id: user.id }, { $set: { ["fav." + k]: 1 } }); }
         return send(200, { ok: 1 });
       }
       if (user.role !== "admin") return send(403, { error: "غير مسموح" });
