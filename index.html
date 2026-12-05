@@ -610,6 +610,78 @@ html{font-size:calc(16px*var(--fs,1))}
 .shotimg{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:18px;border:1px solid var(--ln);box-shadow:var(--sh);background:#241f78;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 @supports(height:100dvh){.shotimg{max-height:50dvh}}
 .mb .row .go{margin-top:12px}
+
+/* =====================================================================
+   هيدر حديث: كبسولة عائمة + قائمة هاتف منسدلة + شريط تبويبات عائم
+   ===================================================================== */
+.shell::before{content:"";position:fixed;top:0;inset-inline:0;height:env(safe-area-inset-top,0px);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:49;pointer-events:none}
+.shell .topbar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:50;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:min(1180px,calc(100% - 24px));min-height:64px;margin:calc(10px + env(safe-area-inset-top,0px)) auto 0;padding:8px 10px;padding-inline-start:16px;border:1px solid color-mix(in srgb,var(--ln) 85%,transparent);border-radius:22px;background:color-mix(in srgb,var(--sfs) 80%,transparent);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);box-shadow:0 10px 30px -16px rgba(24,20,70,.28),0 2px 6px -3px rgba(24,20,70,.1);transition:box-shadow .25s,border-color .25s}
+.shell .topbar.sc{border-color:var(--ln);box-shadow:0 18px 40px -16px rgba(24,20,70,.38),0 2px 8px -3px rgba(24,20,70,.14)}
+:root[data-theme="dark"] .shell .topbar{box-shadow:0 14px 34px -16px rgba(0,0,0,.75)}
+:root[data-theme="dark"] .shell .topbar.sc{box-shadow:0 20px 44px -16px rgba(0,0,0,.9)}
+.shell .topbar::after{content:none}
+.shell .topbar .logo{gap:9px;font-size:1.15rem}
+.shell .topbar .logo svg{width:36px;height:36px}
+.shell .hnav{display:flex;align-items:center;gap:2px;margin-inline:auto;padding:0;border:0;border-radius:0;background:none}
+.shell .hnav a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;font:700 .93rem "Cairo",sans-serif;color:var(--mu);background:none;box-shadow:none;transition:background .15s,color .15s}
+.shell .hnav a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);box-shadow:none}
+.shell .hnav .tn.on{background:var(--pri-s);color:var(--pri);box-shadow:none}
+.shell .topbar .hbtns{gap:6px}
+.shell .topbar .ib{width:40px;height:40px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--mu);box-shadow:none;transform:none}
+.shell .topbar .ib:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:transparent;color:var(--ink);box-shadow:none;transform:none}
+.shell .topbar .logout:hover{background:color-mix(in srgb,var(--no) 10%,transparent);color:var(--no)}
+.shell .topbar .chipu{max-width:200px;margin-inline-start:4px;padding:3px;padding-inline-end:12px;gap:8px;border:1px solid transparent;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:none;transition:background .15s,border-color .15s}
+.shell .topbar .chipu:hover{background:var(--pri-s);border-color:color-mix(in srgb,var(--pri) 35%,transparent);box-shadow:none}
+.shell .topbar .hbtns .bt{min-height:40px;padding:7px 16px;border:1px solid var(--ln);border-radius:12px;background:transparent;font-size:.9rem;box-shadow:none}
+.shell .topbar .hbtns .bt:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);transform:none}
+.shell .topbar .hbtns .bt.pri{border-color:transparent;background:var(--btn);color:#fff;box-shadow:0 8px 18px -8px rgba(91,76,230,.75)}
+.shell .topbar .hbtns .bt.pri:hover{background:var(--btn-h)}
+.shell .topbar :is(a,button):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#mb .ic:last-child{display:none}
+.shell.mo #mb .ic:first-child{display:none}.shell.mo #mb .ic:last-child{display:block}
+.hn-ctas{display:none}
+@keyframes hnIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@media(min-width:900px) and (max-width:1099px){
+ .shell.in .hnav a{padding:8px 10px}.shell.in .hnav .tn .ic{display:none}.shell.in .chipu .nm{display:none}.shell.in .chipu{padding-inline-end:3px}
+}
+@media(max-width:1019px){.shell.in .logo span{display:none}}
+@media(max-width:979px){
+ .shell.out .topbar .hnav{inset-inline:0;top:calc(100% + 8px);gap:2px;padding:8px;border-radius:20px;background:var(--sfs);border:1px solid var(--ln);box-shadow:0 28px 60px -24px rgba(10,8,40,.6);transform-origin:top center}
+ .shell.out.mo .hnav{animation:hnIn .18s ease-out}
+ .shell.out .hnav>a{padding:14px 16px;border-radius:14px;font-size:1rem;color:var(--ink)}
+ .hnav .hn-ctas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:6px;padding:10px 4px 2px;border-top:1px solid var(--ln)}
+ .hnav .hn-ctas .bt{display:inline-flex;width:100%;min-height:46px;margin:0;border:1px solid var(--ln);border-radius:14px;font-size:.95rem}
+ .hnav .hn-ctas .bt.pri{border-color:transparent}
+ .shell.out .topbar #mb{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+ .shell.out.mo .topbar #mb{background:var(--pri-s);color:var(--pri)}
+ .shell.out.mo::after{content:"";position:fixed;inset:0;z-index:48;background:rgba(6,7,13,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+ .shell.out.mo{cursor:pointer}.shell.out.mo .topbar{cursor:default}
+}
+@media(max-width:640px){.shell.out #ha{display:none}}
+@media(max-width:899px){
+ .shell .topbar{width:calc(100% - 16px);min-height:56px;margin-top:calc(8px + env(safe-area-inset-top,0px));padding:6px 8px;padding-inline-start:10px;gap:6px;border-radius:18px;top:calc(8px + env(safe-area-inset-top,0px))}
+ .shell .topbar .logo svg{width:34px;height:34px}
+ .shell.in #pt{display:block;flex:1;min-width:0;padding-inline-start:4px;font:800 1.02rem "Cairo",sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .shell.in .hbtns{margin-inline-start:0}
+ .shell .topbar .ib{width:38px;height:38px}
+ .shell .topbar .chipu{margin-inline-start:2px;padding:3px}
+ .shell.in .content{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ .shell.in .tabbar{inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin-inline:auto;gap:4px;padding:6px;border:1px solid var(--ln);border-radius:22px;background:color-mix(in srgb,var(--sfs) 82%,transparent);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);box-shadow:0 18px 40px -14px rgba(10,8,40,.4),0 2px 6px -2px rgba(10,8,40,.1)}
+ .shell.in .tabbar .nv{gap:3px;padding:8px 4px 7px;border-radius:16px;font-size:.72rem;color:var(--mu);min-width:0}
+ .shell.in .tabbar .nv span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .shell.in .tabbar .nv.on{background:var(--pri-s);color:var(--pri)}
+ .shell.in .tabbar .nv.on::before{content:none}
+ .shell .totop{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+ .impb{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:420px){.shell.in #snd{display:none}}
+@media(max-width:360px){.shell .topbar{width:calc(100% - 12px);padding-inline:6px}.shell .topbar .ib{width:36px;height:36px}.shell .topbar .logo svg{width:32px;height:32px}}
+@media(max-height:480px) and (orientation:landscape){
+ .shell .topbar{min-height:48px;margin-top:calc(6px + env(safe-area-inset-top,0px));top:calc(6px + env(safe-area-inset-top,0px))}
+ .shell.in .content{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .shell.in .tabbar .nv{flex-direction:row;justify-content:center;gap:6px;padding:6px 4px}
+ .shell .totop{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -618,7 +690,7 @@ html{font-size:calc(16px*var(--fs,1))}
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"></div>
 <div class="shell out" id="shell">
-<div class="content"><header class="topbar"><a class="logo" id="lg" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/><rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/><path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#1C1846"/><rect x="20" y="49" width="24" height="4" rx="2" fill="#7C4DFF"/></svg><span>Vocab Arena</span></a><nav class="hnav" id="hn" aria-label="روابط الصفحة"></nav><div id="pt"></div><div class="hbtns"><button class="ib" id="srch" data-a="srch" title="بحث (Ctrl+K)" aria-label="بحث"><i data-i=search></i></button><button class="ib" id="inst" data-a="inst" hidden title="تثبيت التطبيق" aria-label="تثبيت التطبيق"><i data-i=down></i></button><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="ha" style="display:contents"></span><span id="hb" style="display:contents"></span><button class="ib" id="mb" data-a="menu" aria-label="القائمة" aria-expanded="false"><i data-i=menu></i></button></div></header>
+<div class="content"><header class="topbar"><a class="logo" id="lg" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/><rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/><path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#1C1846"/><rect x="20" y="49" width="24" height="4" rx="2" fill="#7C4DFF"/></svg><span>Vocab Arena</span></a><nav class="hnav" id="hn" aria-label="روابط الصفحة"></nav><div id="pt"></div><div class="hbtns"><button class="ib" id="srch" data-a="srch" title="بحث (Ctrl+K)" aria-label="بحث"><i data-i=search></i></button><button class="ib" id="inst" data-a="inst" hidden title="تثبيت التطبيق" aria-label="تثبيت التطبيق"><i data-i=down></i></button><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="ha" style="display:contents"></span><span id="hb" style="display:contents"></span><button class="ib" id="mb" data-a="menu" aria-label="القائمة" aria-expanded="false" aria-controls="hn"><i data-i=menu></i><i data-i=close></i></button></div></header>
 <div id="app"><div class="boot" aria-busy="true" aria-label="جارٍ التحميل"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div></div>
 <footer id="ft"></footer></div>
 <nav class="tabbar" id="tabbar"></nav>
@@ -692,7 +764,7 @@ const hTop=items.map(([k,i,l])=>`<a class="tn ${on==k?"on":""}" href="${urlOf(k)
 $("#hb").innerHTML=m?`<button class="chipu" data-a="v" data-v="dash" aria-label="لوحة التحكم" title="لوحة التحكم">${av(m,34)}<em class="nm">${esc(m.name)}</em>${vb(m)}</button><button class="ib logout" data-a="out" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i data-i=logout></i></button>`:"";
 $("#pt").textContent=TTL[CV]||"";
 {const ib=$("#impb");if(ib){ib.hidden=!(m&&m.imp);ib.innerHTML=m&&m.imp?`<span><i data-i=eye></i><em style="font-style:normal">تتصفّح بحساب</em> <b>${esc(m.name)}</b></span><button data-a="usrback">العودة لحسابي</button>`:""}}
-$("#hn").innerHTML=m?hTop:`<a data-a="scr" data-t="feat">المميزات</a><a data-a="scr" data-t="how">كيف تعمل</a><a data-a="scr" data-t="crs">المقررات</a><a data-a="scr" data-t="faq">الأسئلة الشائعة</a><button class="bt hn-cta2" data-a="login">تسجيل الدخول</button>${cfg.reg?'<button class="bt pri hn-cta" data-a="reg">إنشاء حساب</button>':""}`;
+$("#hn").innerHTML=m?hTop:`<a data-a="scr" data-t="feat">المميزات</a><a data-a="scr" data-t="how">كيف تعمل</a><a data-a="scr" data-t="crs">المقررات</a><a data-a="scr" data-t="faq">الأسئلة الشائعة</a><div class="hn-ctas"><button class="bt hn-cta2" data-a="login">تسجيل الدخول</button>${cfg.reg?'<button class="bt pri hn-cta" data-a="reg">إنشاء حساب</button>':""}</div>`;
 $("#ha").innerHTML=m?"":`<button class="bt" data-a="login"><i data-i=user></i> تسجيل الدخول</button>${cfg.reg?'<button class="bt pri reg" data-a="reg">ابدأ الآن</button>':""}`;
 $("#ft").innerHTML=(m&&CV!="land")?foot(1):foot(0);
 const lg=LOGO+"<span>"+esc(cfg.site)+"</span>";$("#lg").innerHTML=lg;document.title=(m&&TTL[CV]?TTL[CV]+" – ":"")+cfg.site+" – تسميع كلمات الثانوية"}
@@ -1119,8 +1191,9 @@ const RDC=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rvIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvIO.unobserve(e.target)}}),{threshold:.12}):null;
 function reveal(sel){app.querySelectorAll(sel).forEach(el=>{if(rvIO&&!RDC&&!el.classList.contains("rv")){el.classList.add("rv");rvIO.observe(el)}})}
 {const W=["تحدٍّ","سباق","إنجاز","نشاط"];let ri=0;setInterval(()=>{const el=document.getElementById("rot");if(!el||document.hidden||RDC)return;el.classList.add("out");setTimeout(()=>{ri=(ri+1)%W.length;el.textContent=W[ri];el.classList.remove("out")},350)},2600)}
-{const prog=$("#prog"),top=$("#totop");let tk=0;const on=()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform="scaleX("+(h>0?Math.min(1,scrollY/h):0)+")";top.classList.toggle("show",scrollY>700)})};
+{const prog=$("#prog"),top=$("#totop");let tk=0;const on=()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform="scaleX("+(h>0?Math.min(1,scrollY/h):0)+")";top.classList.toggle("show",scrollY>700);const tb=$(".topbar");tb&&tb.classList.toggle("sc",scrollY>6)})};
 addEventListener("scroll",on,{passive:true});on();top.onclick=()=>scrollTo({top:0,behavior:RDC?"auto":"smooth"})}
+{const sh=$("#shell"),cm=()=>{if(sh.classList.contains("mo")){sh.classList.remove("mo");$("#mb").setAttribute("aria-expanded","false")}};document.addEventListener("click",e=>{if(sh.classList.contains("mo")&&!e.target.closest(".topbar"))cm()});document.addEventListener("keydown",e=>{if(e.key=="Escape")cm()});matchMedia("(min-width:980px)").addEventListener("change",cm)}
 function sky(cv){const x=cv.getContext&&cv.getContext("2d");if(!x)return;const sm=innerWidth<700,lite=sm||(navigator.hardwareConcurrency||4)<=4,dense=sm?16000:7000;
 let w=0,h=0,S=[],sh=[],mx=0,my=0,t=0,last=0,raf=0,vis=true;
 const draw=()=>{x.clearRect(0,0,w,h);for(const s of S){x.globalAlpha=RDC?.7:.35+.65*Math.abs(Math.sin(t*s.s+s.p));x.fillStyle=s.c;const px=(s.x+mx*s.z+w)%w,py=(s.y+my*s.z+h)%h;if(s.r>1.1){x.beginPath();x.arc(px,py,s.r,0,6.28);x.fill()}else x.fillRect(px-s.r,py-s.r,s.r*2,s.r*2)}
