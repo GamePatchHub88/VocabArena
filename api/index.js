@@ -1,6 +1,6 @@
 const { MongoClient } = require("mongodb"), crypto = require("crypto"), seed = require("./seed.js");
 let cli;
-const db = async () => { cli = cli || new MongoClient(process.env.MONGODB_URI).connect(); return (await cli).db(process.env.MONGODB_DB || "vocab_arena"); };
+const db = async () => { cli = cli || new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 10, serverSelectionTimeoutMS: 8000 }).connect().catch(e => { cli = null; throw e; }); return (await cli).db(process.env.MONGODB_DB || "vocab_arena"); };
 let ready, adminOk = false;   // تهيئة تُنفَّذ مرة واحدة لكل نسخة تشغيل (وليس في كل طلب)
 const init = d => ready = ready || Promise.allSettled([
   d.collection("users").createIndex({ id: 1 }), d.collection("users").createIndex({ ln: 1 }), d.collection("users").createIndex({ xp: -1 }),
@@ -15,8 +15,33 @@ const toU = D => D.map(u => ({ n: u[0], w: u[1].split(";").map(p => { const i = 
 const vf = u => u.role === "admin" ? u.verified !== false : u.verified === true;   // شارة التوثيق: افتراضية للمشرف، وبمنح المشرف لغيره
 const ONLINE = 150e3;   // يُعدّ «نشطاً» إن ظهر خلال آخر دقيقتين ونصف
 const isOn = u => !!u.seen && Date.now() - u.seen < ONLINE;
-const strip = ({ hash, _id, ln, ...r }) => ({ ...r, verified: vf(r), on: isOn(r) });
+const avUrl = u => u && u.av ? "/api/av?id=" + u.id + "&v=" + (u.avt || 0) : "";   // الصورة تُحمَّل منفصلة وتُخزَّن في المتصفح
+const strip = ({ hash, _id, ln, avt, ...r }) => ({ ...r, av: avUrl({ id: r.id, av: r.av, avt }), verified: vf(r), on: isOn(r) });
 const stripA = u => ({ ...strip(u), av: undefined, hasAv: !!u.av });   // قائمة المشرف بدون الصور الثقيلة
+let CF = null, BC = null;   // ذاكرة مؤقتة قصيرة داخل النسخة: الإعدادات 15ث، اللوحة 10ث
+const getCf = async C => {
+  if (CF && Date.now() - CF.t < 15e3) return CF.v;
+  let cf = await C.findOne({ _id: "main" });
+  if (!cf) {
+    cf = { _id: "main", cfg: { site: "Vocab Arena", sw: 10, reg: true }, secs: [{ id: "s1", n: "الصف الأول الثانوي", avail: true, units: toU(seed) }] };
+    try { await C.insertOne(cf); } catch { cf = await C.findOne({ _id: "main" }); }
+  }
+  CF = { v: cf, t: Date.now() }; return cf;
+};
+const getBoard = async (U, AT) => {
+  if (BC && Date.now() - BC.t < 10e3) return BC.v;
+  const since = Date.now() - 7 * 864e5;
+  const [stats, wkA, top0] = await Promise.all([
+    AT.aggregate([{ $group: { _id: "$uid", best: { $max: "$sc" }, n: { $sum: 1 } } }]).toArray(),
+    AT.aggregate([{ $match: { ts: { $gte: since } } }, { $group: { _id: "$uid", wx: { $sum: "$sc" } } }]).toArray(),
+    U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray()]);
+  const sm = Object.fromEntries(stats.map(x => [x._id, x])), wm = Object.fromEntries(wkA.map(x => [x._id, x.wx]));
+  const topW = wkA.sort((a, b) => b.wx - a.wx).slice(0, 20).map(x => x._id);
+  const have = new Set(top0.map(u => u.id)), more = topW.filter(i => !have.has(i));
+  const top = more.length ? top0.concat(await U.find({ id: { $in: more }, banned: { $ne: true } }).toArray()) : top0;
+  const v = top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: avUrl(u), verified: vf(u), on: isOn(u) }));
+  BC = { v, t: Date.now() }; return v;
+};
 const str = (v, n) => String(v ?? "").slice(0, n);
 const clean = secs => (Array.isArray(secs) ? secs : []).slice(0, 30).map(s => ({
   id: str(s.id, 30), n: str(s.n, 60), avail: !!s.avail,
@@ -29,17 +54,22 @@ module.exports = async (req, res) => {
     if (!SEC || !process.env.MONGODB_URI) return send(500, { error: "متغيرات البيئة MONGODB_URI و JWT_SECRET غير مضبوطة" });
     const d = await db(), U = d.collection("users"), AT = d.collection("attempts"), C = d.collection("config");
     const route = String(req.query.r || ""), b = req.body || {};
-    let cf = await C.findOne({ _id: "main" });
-    if (!cf) { cf = { _id: "main", cfg: { site: "Vocab Arena", sw: 10, reg: true }, secs: [{ id: "s1", n: "الصف الأول الثانوي", avail: true, units: toU(seed) }] }; await C.insertOne(cf); }
-    await init(d);
+    if (route === "av") {   // صورة المستخدم كملف مستقل قابل للتخزين الطويل في المتصفح والحافة
+      const t = await U.findOne({ id: String(req.query.id || "") }, { projection: { av: 1 } });
+      const m = t && t.av && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(t.av);
+      if (!m) return send(404, { error: "لا توجد صورة" });
+      res.setHeader("Content-Type", m[1]); res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      return res.status(200).end(Buffer.from(m[2], "base64"));
+    }
+    const p = verify((req.headers.authorization || "").slice(7));
+    const guest = req.query.g === "1";   // طلب الزائر: يُعامَل كزائر دائماً فيصلح للتخزين المؤقت العام بأمان
+    const [cf, found] = await Promise.all([getCf(C), !guest && p ? U.findOne({ id: p.id }) : null]);
+    init(d);   // الفهارس تُنشأ في الخلفية دون تعطيل الرد
     if (process.env.ADMIN_PASSWORD && !adminOk && !(await U.findOne({ role: "admin" }))) {
       const n = process.env.ADMIN_USERNAME || "admin";
       await U.insertOne({ id: "u1", name: n, ln: n.toLowerCase(), hash: hp(process.env.ADMIN_PASSWORD), role: "admin", at: Date.now(), xp: 0, weak: {} });
     }
     adminOk = true;
-    const p = verify((req.headers.authorization || "").slice(7));
-    const guest = req.query.g === "1";   // طلب الزائر: يُعامَل كزائر دائماً فيصلح للتخزين المؤقت العام بأمان
-    const found = !guest && p && (await U.findOne({ id: p.id }));
     const user = found && !found.banned ? found : null;
     // علامة النشاط: نسجّل آخر ظهور (بحد أقصى مرة كل 30 ثانية لتخفيف الكتابة في القاعدة)
     if (user && (!user.seen || Date.now() - user.seen > 30e3)) { user.seen = Date.now(); await U.updateOne({ id: user.id }, { $set: { seen: user.seen } }); }
@@ -65,18 +95,8 @@ module.exports = async (req, res) => {
       const admin = user && user.role === "admin";
       let board = [], my = [];
       if (user) {   // اللوحة والإحصاءات للمسجّلين فقط، وتُجلب بالتوازي بدل التتابع
-        const since = Date.now() - 7 * 864e5;
-        const [stats, wkA, top0, mine] = await Promise.all([
-          AT.aggregate([{ $group: { _id: "$uid", best: { $max: "$sc" }, n: { $sum: 1 } } }]).toArray(),
-          AT.aggregate([{ $match: { ts: { $gte: since } } }, { $group: { _id: "$uid", wx: { $sum: "$sc" } } }]).toArray(),
-          U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray(),
-          AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()]);
-        const sm = Object.fromEntries(stats.map(x => [x._id, x])), wm = Object.fromEntries(wkA.map(x => [x._id, x.wx]));
-        const topW = wkA.sort((a, b) => b.wx - a.wx).slice(0, 20).map(x => x._id);
-        const have = new Set(top0.map(u => u.id)), more = topW.filter(i => !have.has(i));
-        const top = more.length ? top0.concat(await U.find({ id: { $in: more }, banned: { $ne: true } }).toArray()) : top0;
-        board = top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u), on: isOn(u) }));
-        my = mine.reverse();
+        const [bd, mine] = await Promise.all([getBoard(U, AT), AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()]);
+        board = bd; my = mine.reverse();
       }
       const out = {
         cfg: cf.cfg,
@@ -99,6 +119,7 @@ module.exports = async (req, res) => {
     if (route === "act") {
       if (!user) return send(401, { error: "سجّل دخولك أولاً" });
       const a = b.a;
+      if (a !== "fav" && a !== "goal" && a !== "cpw") BC = null;   // أي تغيير يؤثر على اللوحة يُبطل نسختها المؤقتة
       if (a === "cpw") { if (String(b.p || "").length < 6) return send(400, { error: "كلمة المرور قصيرة" }); await U.updateOne({ id: user.id }, { $set: { hash: hp(String(b.p)) } }); return send(200, { ok: 1 }); }
       if (a === "att") {
         const n = Math.min(1000, Math.max(1, +b.n || 1)), ok = Math.min(n, Math.max(0, +b.ok || 0)), sc = Math.min(100000, Math.max(0, +b.sc || 0));
@@ -109,9 +130,9 @@ module.exports = async (req, res) => {
       }
       if (a === "avatar") {
         const img = String(b.img || "");
-        if (!img) { await U.updateOne({ id: user.id }, { $unset: { av: "" } }); return send(200, { ok: 1 }); }
+        if (!img) { await U.updateOne({ id: user.id }, { $unset: { av: "", avt: "" } }); return send(200, { ok: 1 }); }
         if (img.length > 40000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img)) return send(400, { error: "الصورة غير صالحة أو كبيرة جداً" });
-        await U.updateOne({ id: user.id }, { $set: { av: img } }); return send(200, { ok: 1 });
+        await U.updateOne({ id: user.id }, { $set: { av: img, avt: Date.now() } }); return send(200, { ok: 1 });
       }
       if (a === "rename") {
         const n = str(b.n, 40).trim();
@@ -135,6 +156,7 @@ module.exports = async (req, res) => {
       if (a === "content") {
         const c = b.cfg || {};
         await C.updateOne({ _id: "main" }, { $set: { cfg: { site: str(c.site, 40) || "Vocab Arena", sw: Math.min(60, Math.max(3, +c.sw || 10)), reg: !!c.reg }, secs: clean(b.secs) } });
+        CF = null;
         return send(200, { ok: 1 });
       }
       if (a === "cla") { await AT.deleteMany({}); await U.updateMany({}, { $set: { xp: 0 } }); return send(200, { ok: 1 }); }
