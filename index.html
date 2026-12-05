@@ -13,10 +13,19 @@ if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: light)").matches
 d.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#06070d":"#ffffff"})();
 </script>
 <meta name="description" content="Vocab Arena – اختبارات تسميع الكلمات الإنجليزية لطلاب الثانوية مع نقاط ومستويات ولوحة متصدرين">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="Vocab Arena">
+<meta property="og:title" content="Vocab Arena – تسميع كلمات الثانوية"><meta property="og:description" content="اختبارات سريعة وبطاقات مراجعة ونقاط ومستويات ولوحة متصدرين لحفظ الكلمات الإنجليزية.">
+<meta name="twitter:card" content="summary"><meta name="robots" content="index,follow">
+<script>
+/* نبدأ جلب البيانات الآن، قبل تحميل باقي الصفحة (الزائر يستفيد من نسخة مخزّنة على الحافة) */
+(function(){var tk="";try{tk=JSON.parse(localStorage.getItem("va_tk"))||""}catch(e){}
+window.__st=fetch("/api/state"+(tk?"":"?g=1"),{headers:tk?{Authorization:"Bearer "+tk}:{}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})();
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400..900&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400..900&display=swap"></noscript>
 <style>
 /* =====================================================================
    ثيم Vocab Arena — على نهج MH Company: داكن عميق + نجوم + أحمر مميّز
@@ -374,6 +383,11 @@ section[id]{scroll-margin-top:84px}
 .cta p{grid-column:1;margin:0;max-width:46ch;color:rgba(255,255,255,.92);font-size:1.03rem}
 .cta .cta-row{grid-column:2;grid-row:1/3;justify-content:flex-end}
 .cta-w{padding-block:64px 84px}
+.boot{max-width:1140px;margin:0 auto;padding:72px 22px;display:grid;gap:16px;justify-items:start}
+.boot i{display:block;max-width:100%;border-radius:14px;border:1px solid var(--ln);background:linear-gradient(100deg,var(--sf) 30%,color-mix(in srgb,var(--pri) 14%,var(--sf)) 50%,var(--sf) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite}
+.boot .b1{width:190px;height:32px;border-radius:99px}.boot .b2{width:min(100%,560px);height:60px}.boot .b3{width:min(100%,400px);height:60px}.boot .b4{width:min(100%,520px);height:84px;margin-top:8px}.skl{display:block;height:14px;border-radius:7px;margin:8px 0;background:linear-gradient(100deg,var(--sf2) 30%,color-mix(in srgb,var(--pri) 14%,var(--sf2)) 50%,var(--sf2) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite}.skl.s{width:55%}
+.boot .b5{width:200px;height:48px;border-radius:12px}
+@keyframes shim{to{background-position:-300% 0}}
 .rv{opacity:0;translate:0 26px;transition:opacity .7s,translate .7s,transform .25s,box-shadow .25s,border-color .25s}
 .rv.in{opacity:1;translate:none}
 /* ============ الفوتر ============ */
@@ -480,8 +494,8 @@ font-family:"Readex Pro",Cairo,system-ui,sans-serif;line-height:1.7;
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"></div>
 <div class="shell out" id="shell">
-<div class="content"><header class="topbar"><a class="logo" id="lg" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"></a><nav class="hnav" id="hn" aria-label="روابط الصفحة"></nav><div id="pt"></div><div class="hbtns"><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="ha" style="display:contents"></span><span id="hb" style="display:contents"></span><button class="ib" id="mb" data-a="menu" aria-label="القائمة" aria-expanded="false"><i data-i=menu></i></button></div></header>
-<div id="app"></div>
+<div class="content"><header class="topbar"><a class="logo" id="lg" href="/" data-a="v" data-v="land" aria-label="الصفحة الرئيسية"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/><rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/><path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#1C1846"/><rect x="20" y="49" width="24" height="4" rx="2" fill="#7C4DFF"/></svg><span>Vocab Arena</span></a><nav class="hnav" id="hn" aria-label="روابط الصفحة"></nav><div id="pt"></div><div class="hbtns"><button class="ib" id="snd" title="الصوت" aria-label="الصوت"><i data-i=vol></i></button><button class="ib" id="th" title="الثيم" aria-label="تبديل الثيم"></button><span id="ha" style="display:contents"></span><span id="hb" style="display:contents"></span><button class="ib" id="mb" data-a="menu" aria-label="القائمة" aria-expanded="false"><i data-i=menu></i></button></div></header>
+<div id="app"><div class="boot" aria-busy="true" aria-label="جارٍ التحميل"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div></div>
 <footer id="ft"></footer></div>
 <nav class="tabbar" id="tabbar"></nav>
 </div>
@@ -495,7 +509,7 @@ const L={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem("va_"+k));retur
 let TK=L.get("tk","");
 const api=async(p,b)=>{const r=await fetch("/api/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json",...(TK?{Authorization:"Bearer "+TK}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"خطأ في الاتصال");return d};
 let cfg={site:"Vocab Arena",sw:10,reg:true},secs=[],units=[],cur=null,ME=null,MYATT=[],board=[],users=[],att=[];
-const load=async()=>{try{const d=await api("state");cfg=d.cfg;secs=d.secs;ME=d.me||null;MYATT=d.my||[];board=d.board||[];users=d.users||[];att=d.att||[];if(!secs.some(x=>x.id==cur))cur=null;units=(secs.find(x=>x.id==cur)||{units:[]}).units}catch(e){if(TK){TK="";L.set("tk","");return load()}alert("تعذر الاتصال بالخادم: "+e.message)}};
+const load=async()=>{try{let d=window.__st&&await window.__st;window.__st=null;if(!d)d=await api("state"+(TK?"":"?g=1"));cfg=d.cfg;secs=d.secs;ME=d.me||null;MYATT=d.my||[];board=d.board||[];users=d.users||[];att=d.att||[];if(!secs.some(x=>x.id==cur))cur=null;units=(secs.find(x=>x.id==cur)||{units:[]}).units;LOADED=true;if(!TK)L.set("boot",{cfg,secs})}catch(e){if(TK){TK="";L.set("tk","");return load()}alert("تعذر الاتصال بالخادم: "+e.message)}};
 let _sv;const save=()=>{clearTimeout(_sv);_sv=setTimeout(()=>api("act",{a:"content",cfg,secs}).catch(e=>alert(e.message)),400)};
 const act=async(o,f)=>{try{await api("act",o);await load();f&&f()}catch(e){alert(e.message)}};
 const me=()=>ME;
@@ -540,7 +554,8 @@ const ago=t=>{if(!t)return"لم يدخل بعد";const m=Math.max(1,Math.round((
 const VB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" transform="rotate(45 12 12)"/><path d="m8.2 12.3 2.6 2.6 5-5.2" fill="none" stroke="var(--vfc,#fff)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const vb=u=>u&&u.verified?`<span class="vb" role="img" aria-label="حساب موثّق" title="حساب موثّق">${VB}</span>`:"";
 const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="8" width="58" height="54" rx="15" fill="#C98A00"/><rect x="3" y="3" width="58" height="54" rx="15" fill="#FFC533"/><path d="M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z" fill="#1C1846"/><rect x="20" y="49" width="24" height="4" rx="2" fill="#7C4DFF"/></svg>';
-let CV="land",BT="all",ST={};
+let CV="land",BT="all",ST={},LOADED=false;
+const SKC='<div class="cg" style="margin-top:0">'+'<div class="course"><div class="ban" style="background:var(--sf2)"></div><div class="bd"><i class="skl"></i><i class="skl s"></i></div></div>'.repeat(2)+'</div>';
 const NAV=[["dash","home","لوحة التحكم"],["crs","book","المقررات"],["board","trophy","المتصدرون"],["prof","user","حسابي"]];
 const ACTV={home:"crs",study:"crs",res:"crs"};
 const TTL={land:"الرئيسية",dash:"لوحة التحكم",crs:"المقررات",home:"إعداد الاختبار",study:"بطاقات المراجعة",board:"المتصدرون",prof:"حسابي",admin:"لوحة الإدارة",res:"النتيجة"};
@@ -601,7 +616,7 @@ const hero=`<section class="hero"><div class="wrap hero-in"><div><span class="pi
 <ul class="hp3"><li>نحسب زمن كل إجابة</li><li>نجمع كلماتك الضعيفة</li><li>لوحة المتصدرين</li></ul></div>
 <div class="stage"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>vocab-arena</span></div><div class="demo" id="demo">${demoHTML()}</div></div><span class="chipf f1" aria-hidden="true"><i data-i=flame></i> ٥ أيام متتالية</span><span class="chipf f2" aria-hidden="true"><i data-i=medal></i> شارة جديدة</span></div></div></section>
 <div class="mq" aria-hidden="true"><div class="mq-t">${mq}</div></div>
-<div class="wrap"><div class="nums"><div class="num"><b>${ns.length}</b><span>مقرر متاح</span></div><div class="num"><b>${uc}</b><span>وحدة للمراجعة</span></div><div class="num"><b>8</b><span>شارات تنتظرك</span></div><div class="num"><b>200</b><span>نقطة لكل مستوى</span></div></div></div>`;
+<div class="wrap"><div class="nums"><div class="num"><b>${LOADED?ns.length:"–"}</b><span>مقرر متاح</span></div><div class="num"><b>${LOADED?uc:"–"}</b><span>وحدة للمراجعة</span></div><div class="num"><b>8</b><span>شارات تنتظرك</span></div><div class="num"><b>200</b><span>نقطة لكل مستوى</span></div></div></div>`;
 const feat=`<section class="sx" id="feat"><div class="wrap"><div class="sx-h"><h2>كل ما تحتاجه لتحفظ الكلمات فعلاً</h2><p>أدوات بسيطة تعمل معاً: اختبر نفسك، راجع، وتابع تقدمك يوماً بيوم.</p></div><div class="bento">
 <div class="bn b1 s7"><div class="bi"><i data-i=bolt></i></div><h3>اختبارات سريعة بنقاط</h3><p>أربع إجابات لكل سؤال، وزمن إجابتك محسوب. كلما كنت أسرع وأدق، ربحت نقاطاً أكثر.</p><div class="mini" aria-hidden="true"><i style="--mc:#7C4DFF">Heritage</i><i style="--mc:#E8367A">Journey</i><i style="--mc:#E07A00">Brave</i><i style="--mc:#0C8FB0">Ancient</i></div></div>
 <div class="bn b2 s5"><div class="bi"><i data-i=cards></i></div><h3>بطاقات مراجعة</h3><p>اقلب البطاقة لترى المعنى، واحفظ الكلمة، وأضف الصعب منها إلى المفضلة.</p></div>
@@ -613,7 +628,7 @@ const how=`<section class="sx" id="how"><div class="wrap"><div class="sx-h"><h2>
 <div class="stp"><div class="n">١</div><h3>أنشئ حسابك</h3><p>اختر اسم مستخدم وكلمة مرور لتُحفظ نتائجك.</p></div>
 <div class="stp"><div class="n">٢</div><h3>اختر المقرر والوحدات</h3><p>حدّد ما تريد مراجعته ونوع الأسئلة وعددها.</p></div>
 <div class="stp"><div class="n">٣</div><h3>اختبر وتصدّر</h3><p>اجمع النقاط، حافظ على تتابعك اليومي، وارتقِ في المستويات.</p></div></div></div></section>`;
-const crs=`<section class="sx" id="crs"><div class="wrap"><div class="sx-h"><h2>المقررات</h2><p>اختر قسمك وسجّل دخولك لفتح الوحدات.</p></div>${secs.length?`<div class="cg" style="margin-top:0">${secs.map((x,i)=>`<button class="course ${x.avail?"":"off"}" style="text-align:start;padding:0;font:inherit;color:inherit;cursor:pointer" data-a="${x.avail?(m?"ent":"gate"):"soon"}" data-id="${x.id}"><div class="ban" style="--c:${PAL[i%PAL.length]}"><i data-i="${x.avail?(m?"book":"lock"):"clock"}"></i></div><div class="bd"><b>${esc(x.n)}</b><small>${x.avail?(x.uc||0)+" وحدات"+(m?"":" · سجّل دخولك لفتحه"):"قريباً"}</small></div></button>`).join("")}</div>`:'<p class="sub" style="text-align:center">ستظهر المقررات هنا قريباً.</p>'}</div></section>`;
+const crs=`<section class="sx" id="crs"><div class="wrap"><div class="sx-h"><h2>المقررات</h2><p>اختر قسمك وسجّل دخولك لفتح الوحدات.</p></div>${!LOADED?SKC:secs.length?`<div class="cg" style="margin-top:0">${secs.map((x,i)=>`<button class="course ${x.avail?"":"off"}" style="text-align:start;padding:0;font:inherit;color:inherit;cursor:pointer" data-a="${x.avail?(m?"ent":"gate"):"soon"}" data-id="${x.id}"><div class="ban" style="--c:${PAL[i%PAL.length]}"><i data-i="${x.avail?(m?"book":"lock"):"clock"}"></i></div><div class="bd"><b>${esc(x.n)}</b><small>${x.avail?(x.uc||0)+" وحدات"+(m?"":" · سجّل دخولك لفتحه"):"قريباً"}</small></div></button>`).join("")}</div>`:'<p class="sub" style="text-align:center">ستظهر المقررات هنا قريباً.</p>'}</div></section>`;
 const faq=`<section class="sx" id="faq"><div class="wrap"><div class="sx-h"><h2>أسئلة شائعة</h2></div><div class="faq">
 <details><summary>كيف تُحسب النقاط؟</summary><p>كل إجابة صحيحة تمنحك ١٠ نقاط، وتُضاف نقاط للتتابع المتواصل من الإجابات الصحيحة، ونقاط سرعة تصل إلى ٨ إذا أجبت بسرعة.</p></details>
 <details><summary>كيف أرتقي في المستويات؟</summary><p>كل ٢٠٠ نقطة تنقلك إلى مستوى جديد. تظهر نقاطك ومستواك في لوحة التحكم وفي لوحة المتصدرين.</p></details>
@@ -810,7 +825,14 @@ if(matchMedia("(pointer:fine)").matches&&!RDC)addEventListener("mousemove",e=>{m
 const beat=()=>{if(TK&&!document.hidden)api("ping",{}).catch(()=>{})};
 setInterval(beat,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
 setInterval(async()=>{if(!ME||document.hidden)return;if(CV=="board"||(CV=="admin"&&A.t=="usr")){await load();if(CV=="board")V.board();else V.admin()}},60000);
-(async()=>{await load();route(location.pathname)})();
+(async()=>{
+ const guest=!TK,c=guest&&L.get("boot",null);
+ if(c){cfg=c.cfg;secs=c.secs;LOADED=true}
+ if(guest)route(location.pathname);   // الزائر يرى الصفحة فوراً (بنسخة محفوظة أو بهياكل تحميل) دون انتظار الخادم
+ const before=JSON.stringify([cfg,secs]);
+ await load();
+ if(guest&&!TK&&!ME){if(JSON.stringify([cfg,secs])!==before){head();if(CV=="land")V.land()}}else route(location.pathname)
+})();
 </script>
 </body>
 </html>
