@@ -682,6 +682,21 @@ html{font-size:calc(16px*var(--fs,1))}
  .shell.in .tabbar .nv{flex-direction:row;justify-content:center;gap:6px;padding:6px 4px}
  .shell .totop{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
+
+/* =====================================================================
+   أداء + خلفية الهيدر: خلفية الـhero تمتد خلف الكبسولة، وغلالة عند التمرير
+   ===================================================================== */
+:root{--hh:calc(10px + env(safe-area-inset-top,0px) + 64px)}
+@media(max-width:899px){:root{--hh:calc(8px + env(safe-area-inset-top,0px) + 56px)}}
+@media(max-height:480px) and (orientation:landscape){:root{--hh:calc(6px + env(safe-area-inset-top,0px) + 48px)}}
+.hero{margin-top:calc(var(--hh)*-1);padding-top:calc(84px + var(--hh))}
+@media(max-width:979px){.hero{padding-top:calc(44px + var(--hh))}}
+.shell::before{height:calc(var(--hh) + 16px);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent),color-mix(in srgb,var(--bg) 78%,transparent) 60%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transition:opacity .25s}
+.shell:has(.topbar.sc)::before{opacity:1}
+/* تخفيف التمويه: عناصر متحركة باستمرار + هيدر/تبويبات فوق كانفاس النجوم */
+.win,.chipf,.num,.pill{-webkit-backdrop-filter:none;backdrop-filter:none}
+.shell .topbar{background:color-mix(in srgb,var(--sfs) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media(max-width:899px){.shell.in .tabbar{background:color-mix(in srgb,var(--sfs) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
 </style>
 </head>
 <body>
@@ -1191,14 +1206,14 @@ const RDC=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rvIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvIO.unobserve(e.target)}}),{threshold:.12}):null;
 function reveal(sel){app.querySelectorAll(sel).forEach(el=>{if(rvIO&&!RDC&&!el.classList.contains("rv")){el.classList.add("rv");rvIO.observe(el)}})}
 {const W=["تحدٍّ","سباق","إنجاز","نشاط"];let ri=0;setInterval(()=>{const el=document.getElementById("rot");if(!el||document.hidden||RDC)return;el.classList.add("out");setTimeout(()=>{ri=(ri+1)%W.length;el.textContent=W[ri];el.classList.remove("out")},350)},2600)}
-{const prog=$("#prog"),top=$("#totop");let tk=0;const on=()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform="scaleX("+(h>0?Math.min(1,scrollY/h):0)+")";top.classList.toggle("show",scrollY>700);const tb=$(".topbar");tb&&tb.classList.toggle("sc",scrollY>6)})};
+{const prog=$("#prog"),top=$("#totop");let tk=0;const on=()=>{window.__scr=1;clearTimeout(window.__sct);window.__sct=setTimeout(()=>{window.__scr=0},140);if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform="scaleX("+(h>0?Math.min(1,scrollY/h):0)+")";top.classList.toggle("show",scrollY>700);const tb=$(".topbar");tb&&tb.classList.toggle("sc",scrollY>6)})};
 addEventListener("scroll",on,{passive:true});on();top.onclick=()=>scrollTo({top:0,behavior:RDC?"auto":"smooth"})}
 {const sh=$("#shell"),cm=()=>{if(sh.classList.contains("mo")){sh.classList.remove("mo");$("#mb").setAttribute("aria-expanded","false")}};document.addEventListener("click",e=>{if(sh.classList.contains("mo")&&!e.target.closest(".topbar"))cm()});document.addEventListener("keydown",e=>{if(e.key=="Escape")cm()});matchMedia("(min-width:980px)").addEventListener("change",cm)}
 function sky(cv){const x=cv.getContext&&cv.getContext("2d");if(!x)return;const sm=innerWidth<700,lite=sm||(navigator.hardwareConcurrency||4)<=4,dense=sm?16000:7000;
 let w=0,h=0,S=[],sh=[],mx=0,my=0,t=0,last=0,raf=0,vis=true;
 const draw=()=>{x.clearRect(0,0,w,h);for(const s of S){x.globalAlpha=RDC?.7:.35+.65*Math.abs(Math.sin(t*s.s+s.p));x.fillStyle=s.c;const px=(s.x+mx*s.z+w)%w,py=(s.y+my*s.z+h)%h;if(s.r>1.1){x.beginPath();x.arc(px,py,s.r,0,6.28);x.fill()}else x.fillRect(px-s.r,py-s.r,s.r*2,s.r*2)}
 x.globalAlpha=1;if(!RDC){if(Math.random()<.012&&sh.length<2)sh.push({x:Math.random()*w,y:Math.random()*h*.5,l:0});sh=sh.filter(m=>m.l<30);for(const m of sh){m.x-=28;m.y+=14;m.l++;const g=x.createLinearGradient(m.x,m.y,m.x+90,m.y-45);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+90,m.y-45);x.stroke()}t+=.033}};
-const loop=ts=>{raf=requestAnimationFrame(loop);if(ts-last<33)return;last=ts;draw()};
+const loop=ts=>{raf=requestAnimationFrame(loop);if(ts-last<33||window.__scr)return;last=ts;draw()};
 const start=()=>{if(!raf&&!RDC&&vis&&!document.hidden&&R.dataset.theme!="light")raf=requestAnimationFrame(loop)},stop=()=>{cancelAnimationFrame(raf);raf=0};
 const build=()=>{const nw=cv.clientWidth,nh=cv.clientHeight;if(!nw||!nh||(nw===w&&nh===h))return;const d=Math.min(devicePixelRatio||1,sm?1.5:2);w=nw;h=nh;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);
 S=Array.from({length:Math.min(lite?110:260,Math.floor(w*h/dense))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*1.5+.4,z:Math.random()*14+2,c:Math.random()<.12?"#c3b9ff":"#ffffff"}));draw()};
