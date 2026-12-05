@@ -7,7 +7,7 @@ const init = d => ready = ready || Promise.allSettled([
   d.collection("attempts").createIndex({ uid: 1, ts: -1 }), d.collection("attempts").createIndex({ ts: -1 })]);
 const SEC = process.env.JWT_SECRET || "";
 const mac = b => crypto.createHmac("sha256", SEC).update(b).digest("base64url");
-const tok = u => { const b = Buffer.from(JSON.stringify({ id: u.id, exp: Date.now() + 30 * 864e5 })).toString("base64url"); return b + "." + mac(b); };
+const tok = (u, ttl = 30 * 864e5, imp = false) => { const b = Buffer.from(JSON.stringify({ id: u.id, exp: Date.now() + ttl, ...(imp ? { imp: 1 } : {}) })).toString("base64url"); return b + "." + mac(b); };
 const verify = t => { try { const [b, s] = t.split("."), e = mac(b); if (s.length !== e.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(e))) return null; const p = JSON.parse(Buffer.from(b, "base64url")); return p.exp > Date.now() ? p : null; } catch { return null; } };
 const hp = (p, s = crypto.randomBytes(16).toString("hex")) => s + ":" + crypto.scryptSync(p, s, 32).toString("hex");
 const cp = (p, h) => { try { const [s, k] = h.split(":"); return crypto.timingSafeEqual(Buffer.from(hp(p, s).split(":")[1], "hex"), Buffer.from(k, "hex")); } catch { return false; } };
@@ -17,7 +17,9 @@ const ONLINE = 150e3;   // يُعدّ «نشطاً» إن ظهر خلال آخر
 const isOn = u => !!u.seen && Date.now() - u.seen < ONLINE;
 const avUrl = u => u && u.av ? "/api/av?id=" + u.id + "&v=" + (u.avt || 0) : "";   // الصورة تُحمَّل منفصلة وتُخزَّن في المتصفح
 const strip = ({ hash, _id, ln, avt, ...r }) => ({ ...r, av: avUrl({ id: r.id, av: r.av, avt }), verified: vf(r), on: isOn(r) });
-const stripA = u => ({ ...strip(u), av: undefined, hasAv: !!u.av });   // قائمة المشرف بدون الصور الثقيلة
+const stripA = u => ({ ...strip(u), hasAv: !!u.av });   // الصورة صارت رابطاً خفيفاً فلا حاجة لحذفها
+const okImg = img => img.length <= 40000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img);
+const okName = n => /^[\w\u0600-\u06FF.-]{3,20}$/.test(n);
 let CF = null, BC = null;   // ذاكرة مؤقتة قصيرة داخل النسخة: الإعدادات 15ث، اللوحة 10ث
 const getCf = async C => {
   if (CF && Date.now() - CF.t < 15e3) return CF.v;
@@ -105,7 +107,7 @@ module.exports = async (req, res) => {
           if (!user) return { id: s.id, n: s.n, avail: !!s.avail, uc, units: [] };   // الزائر لا يحصل على أي كلمات قبل تسجيل الدخول
           return s.avail || admin ? { ...s, uc } : { id: s.id, n: s.n, avail: false, uc: 0, units: [] };
         }),
-        me: user && strip(user), my, board
+        me: user && { ...strip(user), imp: !!p.imp }, my, board
       };
       if (admin) {
         const [us, at] = await Promise.all([U.find({}).sort({ at: 1 }).toArray(), AT.find({}).sort({ ts: -1 }).limit(500).toArray()]);
@@ -122,6 +124,7 @@ module.exports = async (req, res) => {
       if (a !== "fav" && a !== "goal" && a !== "cpw") BC = null;   // أي تغيير يؤثر على اللوحة يُبطل نسختها المؤقتة
       if (a === "cpw") { if (String(b.p || "").length < 6) return send(400, { error: "كلمة المرور قصيرة" }); await U.updateOne({ id: user.id }, { $set: { hash: hp(String(b.p)) } }); return send(200, { ok: 1 }); }
       if (a === "att") {
+        if (p.imp) return send(200, { ok: 1 });   // المشرف المتصفّح بحساب طالب لا يغيّر نتائجه ولا نقاطه
         const n = Math.min(1000, Math.max(1, +b.n || 1)), ok = Math.min(n, Math.max(0, +b.ok || 0)), sc = Math.min(100000, Math.max(0, +b.sc || 0));
         const weak = {}; Object.entries(b.weak || {}).slice(0, 500).forEach(([k, v]) => { if (+v > 0) weak[str(k, 80).replace(/[.$]/g, "")] = Math.min(99, +v | 0); });
         await AT.insertOne({ uid: user.id, name: user.name, sec: str(b.sec, 30), ts: Date.now(), sc, ok, n, tot: +b.tot || 0, avg: +b.avg || 0, mode: str(b.mode, 4) });
@@ -160,7 +163,43 @@ module.exports = async (req, res) => {
         return send(200, { ok: 1 });
       }
       if (a === "cla") { await AT.deleteMany({}); await U.updateMany({}, { $set: { xp: 0 } }); return send(200, { ok: 1 }); }
+      if (a === "cu") {   // إنشاء حساب جديد بواسطة المشرف (يعمل حتى لو كان التسجيل العام مغلقاً)
+        const n = str(b.n, 40).trim(), pw = String(b.p || ""), img = String(b.img || "");
+        if (!okName(n)) return send(400, { error: "الاسم 3–20 حرفاً بدون مسافات" });
+        if (pw.length < 6) return send(400, { error: "كلمة المرور 6 أحرف على الأقل" });
+        if (img && !okImg(img)) return send(400, { error: "الصورة غير صالحة أو كبيرة جداً" });
+        if (await U.findOne({ ln: n.toLowerCase() })) return send(400, { error: "الاسم مستخدم" });
+        const nu = { id: "u" + crypto.randomBytes(6).toString("hex"), name: n, ln: n.toLowerCase(), hash: hp(pw), role: b.role === "admin" ? "admin" : "user", at: Date.now(), xp: 0, weak: {} };
+        if (img) { nu.av = img; nu.avt = Date.now(); }
+        await U.insertOne(nu);
+        return send(200, { ok: 1, id: nu.id });
+      }
       if (!t) return send(404, { error: "المستخدم غير موجود" });
+      if (a === "eu") {   // تعديل ملف مستخدم: الاسم والصورة والنقاط
+        const set = {}, unset = {};
+        const n = b.n === undefined ? t.name : str(b.n, 40).trim();
+        if (n !== t.name) {
+          if (!okName(n)) return send(400, { error: "الاسم 3–20 حرفاً بدون مسافات" });
+          const ex = await U.findOne({ ln: n.toLowerCase() });
+          if (ex && ex.id !== t.id) return send(400, { error: "الاسم مستخدم" });
+          set.name = n; set.ln = n.toLowerCase();
+        }
+        if (b.xp !== undefined && b.xp !== null && b.xp !== "") set.xp = Math.min(1e7, Math.max(0, Math.round(+b.xp || 0)));
+        if (b.img !== undefined) {
+          const img = String(b.img || "");
+          if (!img) { unset.av = ""; unset.avt = ""; }
+          else { if (!okImg(img)) return send(400, { error: "الصورة غير صالحة أو كبيرة جداً" }); set.av = img; set.avt = Date.now(); }
+        }
+        const upd = {}; if (Object.keys(set).length) upd.$set = set; if (Object.keys(unset).length) upd.$unset = unset;
+        if (Object.keys(upd).length) await U.updateOne({ id: t.id }, upd);
+        if (set.name) await AT.updateMany({ uid: t.id }, { $set: { name: set.name } });
+        return send(200, { ok: 1 });
+      }
+      if (a === "imp") {   // الدخول بحساب مستخدم: توكن قصير (ساعتان) ومعلَّم بأنه دخول من مشرف
+        if (t.id === user.id) return send(400, { error: "أنت داخل بهذا الحساب بالفعل" });
+        if (t.banned) return send(400, { error: "هذا الحساب محظور" });
+        return send(200, { token: tok(t, 2 * 36e5, true) });
+      }
       const admins = await U.countDocuments({ role: "admin" });
       if (a === "role") { if (t.role === "admin" && admins < 2) return send(400, { error: "لا بد من وجود مشرف واحد على الأقل" }); await U.updateOne({ id: t.id }, { $set: { role: t.role === "admin" ? "user" : "admin" } }); }
       else if (a === "ver") await U.updateOne({ id: t.id }, { $set: { verified: !vf(t) } });
