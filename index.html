@@ -509,7 +509,8 @@ const L={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem("va_"+k));retur
 let TK=L.get("tk","");
 const api=async(p,b)=>{const r=await fetch("/api/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json",...(TK?{Authorization:"Bearer "+TK}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"خطأ في الاتصال");return d};
 let cfg={site:"Vocab Arena",sw:10,reg:true},secs=[],units=[],cur=null,ME=null,MYATT=[],board=[],users=[],att=[];
-const load=async()=>{try{let d=window.__st&&await window.__st;window.__st=null;if(!d)d=await api("state"+(TK?"":"?g=1"));cfg=d.cfg;secs=d.secs;ME=d.me||null;MYATT=d.my||[];board=d.board||[];users=d.users||[];att=d.att||[];if(!secs.some(x=>x.id==cur))cur=null;units=(secs.find(x=>x.id==cur)||{units:[]}).units;LOADED=true;if(!TK)L.set("boot",{cfg,secs})}catch(e){if(TK){TK="";L.set("tk","");return load()}alert("تعذر الاتصال بالخادم: "+e.message)}};
+const snap=()=>{const w=window.requestIdleCallback||(f=>setTimeout(f,300));w(()=>{if(!TK){L.set("boot",{cfg,secs});L.set("snap",null)}else if(ME&&ME.role!="admin")L.set("snap",{t:TK.slice(-24),cfg,secs,me:ME,my:MYATT,board});else L.set("snap",null)})};
+const load=async()=>{try{let d=window.__st&&await window.__st;window.__st=null;if(!d)d=await api("state"+(TK?"":"?g=1"));cfg=d.cfg;secs=d.secs;ME=d.me||null;MYATT=d.my||[];board=d.board||[];users=d.users||[];att=d.att||[];if(!secs.some(x=>x.id==cur))cur=null;units=(secs.find(x=>x.id==cur)||{units:[]}).units;LOADED=true;snap()}catch(e){if(TK){TK="";L.set("tk","");return load()}alert("تعذر الاتصال بالخادم: "+e.message)}};
 let _sv;const save=()=>{clearTimeout(_sv);_sv=setTimeout(()=>api("act",{a:"content",cfg,secs}).catch(e=>alert(e.message)),400)};
 const act=async(o,f)=>{try{await api("act",o);await load();f&&f()}catch(e){alert(e.message)}};
 const me=()=>ME;
@@ -764,7 +765,7 @@ dm:d=>{if(D.lock)return;D.lock=true;const i=+d.i,ok=D.o[i]===D.w,bs=[...document
 if(ok){D.st++;D.xp+=10+Math.min(D.st,5)*2;sOk();burst(10)}else{bs[i].classList.add("no");D.st=0;sNo()}
 $("#dst").textContent=D.st;$("#dxp").textContent=D.xp;clearTimeout(D.t);D.t=setTimeout(()=>{D.i++;dmNew();demoDraw()},ok?900:1400)},weakany:()=>{const m=me();if(!m)return;const ps=secs.filter(x=>x.avail&&x.units.length);if(!ps.length)return;cur=ps[0].id;units=ps[0].units;P.sel=new Set(units.map((_,i)=>i));ACT.weak()},
 auth:async()=>{const n=$("#un").value.trim(),p=$("#pw").value,er=$("#er");try{const d=await api(authMode=="in"?"login":"register",{n,p});TK=d.token;L.set("tk",TK);await load();closeAuth(1);const nx=NEXT;NEXT=null;if(nx)route(nx);else{REP=true;v("dash");REP=false}}catch(e){er.textContent=e.message}},
-out:async()=>{TK="";L.set("tk","");await load();v("land");window.scrollTo(0,0)},ent:d=>ME?enter(d.id):v("land"),soon:()=>alert("هذا القسم سيتاح قريباً"),
+out:async()=>{TK="";L.set("tk","");L.set("snap",null);await load();v("land");window.scrollTo(0,0)},ent:d=>ME?enter(d.id):v("land"),soon:()=>alert("هذا القسم سيتاح قريباً"),
 cpw:()=>{const p=prompt("كلمة المرور الجديدة (6 أحرف على الأقل)");if(!p||p.length<6)return;act({a:"cpw",p},()=>{alert("تم التغيير");v(app.querySelector(".tabs")?"admin":"prof")})},
 tab:d=>{A.t=d.k;setURL(urlOf("admin"));V.admin()},su:()=>{},
 role:d=>act({a:"role",id:d.id},()=>{V.admin();head()}),
@@ -826,12 +827,17 @@ const beat=()=>{if(TK&&!document.hidden)api("ping",{}).catch(()=>{})};
 setInterval(beat,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
 setInterval(async()=>{if(!ME||document.hidden)return;if(CV=="board"||(CV=="admin"&&A.t=="usr")){await load();if(CV=="board")V.board();else V.admin()}},60000);
 (async()=>{
- const guest=!TK,c=guest&&L.get("boot",null);
- if(c){cfg=c.cfg;secs=c.secs;LOADED=true}
- if(guest)route(location.pathname);   // الزائر يرى الصفحة فوراً (بنسخة محفوظة أو بهياكل تحميل) دون انتظار الخادم
- const before=JSON.stringify([cfg,secs]);
+ /* رسم فوري: الزائر من نسخة المقررات المحفوظة، والمسجّل من لقطة حسابه الأخيرة، ثم تحديث صامت من الخادم */
+ const guest=!TK;let c=null,stale=false;
+ if(guest)c=L.get("boot",null);
+ else{const z=L.get("snap",null);if(z&&z.me&&z.t===TK.slice(-24)){c=z;stale=true}}
+ if(c){cfg=c.cfg;secs=c.secs;if(stale){ME=c.me;MYATT=c.my||[];board=c.board||[]}LOADED=true}
+ if(guest||stale)route(location.pathname);   // يرى المستخدم الصفحة فوراً دون انتظار الخادم
+ const key=()=>JSON.stringify([cfg,secs,ME,MYATT,board]),before=key();
  await load();
- if(guest&&!TK&&!ME){if(JSON.stringify([cfg,secs])!==before){head();if(CV=="land")V.land()}}else route(location.pathname)
+ if(guest&&!TK&&!ME){if(key()!==before){head();if(CV=="land")V.land()}}   // زائر: حدّث الصفحة فقط إن تغيّرت البيانات
+ else if(stale&&TK&&ME){head();if(key()!==before&&["land","dash","crs","board","prof"].includes(CV))V[CV]()}   // مسجّل: تحديث صامت بلا إعادة توجيه
+ else route(location.pathname)   // أول زيارة بلا لقطة، أو انتهت صلاحية الدخول
 })();
 </script>
 </body>
