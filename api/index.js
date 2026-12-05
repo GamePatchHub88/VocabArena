@@ -127,9 +127,11 @@ module.exports = async (req, res) => {
         if (p.imp) return send(200, { ok: 1 });   // المشرف المتصفّح بحساب طالب لا يغيّر نتائجه ولا نقاطه
         const n = Math.min(1000, Math.max(1, +b.n || 1)), ok = Math.min(n, Math.max(0, +b.ok || 0)), sc = Math.min(100000, Math.max(0, +b.sc || 0));
         const weak = {}; Object.entries(b.weak || {}).slice(0, 500).forEach(([k, v]) => { if (+v > 0) weak[str(k, 80).replace(/[.$]/g, "")] = Math.min(99, +v | 0); });
-        await AT.insertOne({ uid: user.id, name: user.name, sec: str(b.sec, 30), ts: Date.now(), sc, ok, n, tot: +b.tot || 0, avg: +b.avg || 0, mode: str(b.mode, 4) });
-        await U.updateOne({ id: user.id }, { $inc: { xp: sc }, $set: { weak } });
-        return send(200, { ok: 1 });
+        const day = new Date().toISOString().slice(0, 10);   // اليوم بتوقيت UTC (يطابق ما يحسبه المتصفح)
+        const bonus = b.daily === true && user.dly !== day && n >= 5 && ok >= Math.ceil(n * 0.6) ? 50 : 0;
+        await AT.insertOne({ uid: user.id, name: user.name, sec: str(b.sec, 30), ts: Date.now(), sc: sc + bonus, ok, n, tot: +b.tot || 0, avg: +b.avg || 0, mode: str(b.mode, 4), daily: bonus ? 1 : 0 });
+        await U.updateOne({ id: user.id }, { $inc: { xp: sc + bonus }, $set: bonus ? { weak, dly: day } : { weak } });
+        return send(200, { ok: 1, bonus });
       }
       if (a === "avatar") {
         const img = String(b.img || "");
@@ -158,7 +160,7 @@ module.exports = async (req, res) => {
       const t = b.id && (await U.findOne({ id: b.id }));
       if (a === "content") {
         const c = b.cfg || {};
-        await C.updateOne({ _id: "main" }, { $set: { cfg: { site: str(c.site, 40) || "Vocab Arena", sw: Math.min(60, Math.max(3, +c.sw || 10)), reg: !!c.reg }, secs: clean(b.secs) } });
+        await C.updateOne({ _id: "main" }, { $set: { cfg: { site: str(c.site, 40) || "Vocab Arena", sw: Math.min(60, Math.max(3, +c.sw || 10)), reg: !!c.reg, ann: str(c.ann, 300).trim() }, secs: clean(b.secs) } });
         CF = null;
         return send(200, { ok: 1 });
       }
