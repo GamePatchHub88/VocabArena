@@ -560,6 +560,56 @@ html{font-size:calc(16px*var(--fs,1))}
 .pcm .ic{width:18px;height:18px;margin-inline-end:8px;color:var(--pri)}.pcm{justify-content:flex-start}
 .kb{padding:6px 24px 24px}.kb div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-weight:700}.kb div:last-child{border:0}
 .ucs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ucs input{flex:1;min-width:180px;margin:0}
+
+/* ===== إصلاحات الهاتف (ريسبونسف) + نافذة صورة النتيجة ===== */
+@supports(height:100dvh){body,.shell,.content{min-height:100dvh}.pals{max-height:62dvh}.mbox{max-height:calc(100dvh - 32px)}}
+.hbtns{flex:none}.topbar>.logo{min-width:0}.logo span{overflow:hidden;text-overflow:ellipsis}
+.wi{align-items:center}.wi>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:899px){
+ .topbar{padding-inline:max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-left,0px))}
+ #app{padding-inline:max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-left,0px))}
+ .shell.in:has(#app.quiz) .tabbar,.shell.in:has(#app.quiz) #ft{display:none}
+ .shell.in:has(#app.quiz) .content{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .shell.in:has(#app.quiz) .totop{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:600px){
+ .row .go{min-width:calc(50% - 5px)}
+ .go{margin-top:16px;padding:12px 10px}
+ #app.quiz{padding-top:10px}
+ .stats{margin-bottom:10px}.st{padding:8px 4px 6px}.st b{font-size:1.15rem}
+ .bar{margin-bottom:12px}
+ .qz{padding:22px 14px 14px}.q{padding:4px 0 12px}
+ .word{margin:8px 0 10px;font-size:clamp(2rem,10vw,2.8rem)}
+ .opts{grid-template-columns:1fr 1fr;gap:10px}
+ .op{min-height:68px;padding:12px 8px 10px;font-size:.98rem;border-radius:16px}
+ .res h1{font-size:1.35rem;margin:0 0 2px}
+ .ring{width:128px;height:128px;margin:8px auto}.ring div{width:104px;height:104px;font-size:1.7rem}
+ .res .grid{grid-template-columns:1fr 1fr;gap:8px}.res .grid>.st{padding:10px 6px}
+ .res .row{gap:8px}.res .row .go{margin-top:8px;min-width:calc(50% - 4px);font-size:.92rem}
+ .kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+}
+@media(hover:none){.op kbd{display:none}}
+@media(max-width:480px){
+ .topbar{gap:8px;min-height:64px}
+ .hbtns{gap:5px}.hbtns .ib{width:40px;height:40px;border-radius:11px}.hbtns .ib .ic{width:19px;height:19px}
+ .logo{gap:7px}
+}
+@media(max-width:380px){.opts{grid-template-columns:1fr 1fr;gap:8px}.op{font-size:.92rem;min-height:64px}}
+@media(max-width:360px){
+ .topbar{gap:6px;padding-inline:10px}
+ .hbtns{gap:4px}.hbtns .ib{width:36px;height:36px}.hbtns .ib .ic{width:18px;height:18px}
+ .chipu .av{width:30px!important;height:30px!important}
+ .logo{font-size:.95rem;gap:6px}.logo svg{width:28px;height:28px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .topbar{min-height:52px}
+ .shell.in .content{padding-bottom:60px}
+ .tabbar .nv{flex-direction:row;gap:6px;font-size:.78rem;padding:4px}
+ .qz{padding:16px 14px 10px}.word{font-size:2rem;margin:4px 0}.op{min-height:54px}
+}
+.shotimg{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:18px;border:1px solid var(--ln);box-shadow:var(--sh);background:#241f78;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+@supports(height:100dvh){.shotimg{max-height:50dvh}}
+.mb .row .go{margin-top:12px}
 </style>
 </head>
 <body>
@@ -770,8 +820,8 @@ app.innerHTML=`<div class="card res"><h1>${msg}</h1><div class="ring" style="--p
 <div class="grid" style="margin-top:14px"><div class="st"><b>${fmt(tot)}</b><i data-i=clock></i> وقت الحل الكلي</div><div class="st"><b>${avg.toFixed(1)}ث</b>متوسط السؤال</div><div class="st"><b>${Math.min(...S.times).toFixed(1)}ث</b>أسرع إجابة</div><div class="st"><b>${Math.max(...S.times).toFixed(1)}ث</b>أبطأ إجابة</div></div>
 ${S.bonus?`<div class="bonus"><i data-i=gift></i> مكافأة التحدّي اليومي +${S.bonus} XP</div>`:""}${S.lvlUp?`<div class="bonus lv"><i data-i=trophy></i> ترقّيت إلى المستوى ${S.lvlUp} — ${rank(S.lvlUp)}</div>`:""}${(S.newB||[]).map(x=>`<div class="bonus bd"><i data-i=medal></i> شارة جديدة: ${esc(x)}</div>`).join("")}${S.queued?'<p class="sub" style="margin-top:10px"><i data-i=warn></i> حُفظت النتيجة على جهازك وستُزامَن عند عودة الاتصال</p>':""}
 ${m&&!S.queued?`<p class="sub" style="margin-top:10px"><i data-i=check></i> تم حفظ النتيجة (+${S.sc+(S.bonus||0)} XP)</p>`:`<p class="sub" style="margin-top:10px"><i data-i=warn></i> النتيجة غير محفوظة – <button class="lnk" data-a="login">سجّل دخولك</button></p>`}
-${S.wr.length?`<h2>كلمات تحتاج مراجعة</h2><div class="wl">${S.wr.map(w=>`<div class="wi"><span>${esc(w.e)}</span><span>${esc(w.a)} <i>${w.to?"<i data-i=clock></i> انتهى الوقت":w.t.toFixed(1)+"ث"}</i></span></div>`).join("")}</div>`:""}
-<div class="row"><button class="go" data-a="go">إعادة</button>${S.wr.length?'<button class="go ghost" data-a="rw">راجع أخطائي</button>':""}<button class="go ghost" data-a="share"><i data-i=share></i> شارك نتيجتك</button><button class="go ghost" data-a="v" data-v="home">الرئيسية</button></div></div>`;
+<div class="row"><button class="go" data-a="go">إعادة</button><button class="go ghost" data-a="shimg"><i data-i=camera></i> صورة النتيجة</button>${S.wr.length?'<button class="go ghost" data-a="rw">راجع أخطائي</button>':""}<button class="go ghost" data-a="share"><i data-i=share></i> مشاركة نصية</button><button class="go ghost" data-a="v" data-v="home">الرئيسية</button></div>
+${S.wr.length?`<h2>كلمات تحتاج مراجعة</h2><div class="wl">${S.wr.map(w=>`<div class="wi"><span>${esc(w.e)}</span><span>${esc(w.a)} <i>${w.to?"<i data-i=clock></i> انتهى الوقت":w.t.toFixed(1)+"ث"}</i></span></div>`).join("")}</div>`:""}</div>`;
 let x=0;const r=$(".ring"),t=setInterval(()=>{x+=2;r.style.setProperty("--p",Math.min(x,p));if(x>=p)clearInterval(t)},16);if(p>=70){sWin();burst(70)}if(S.lvlUp){burst(90);toast("ترقّيت إلى المستوى "+S.lvlUp+" — "+rank(S.lvlUp),"ok")}(S.newB||[]).forEach(x=>toast("شارة جديدة: "+esc(x),"ok"))};
 async function end(){const tot=S.times.reduce((a,b)=>a+b,0);S.bonus=0;S.lvlUp=0;S.newB=[];S.queued=false;
 if(ME){const l0=lvl(ME.xp||0),b0=new Set(BADGES(stats(),ME).filter(x=>x[2]).map(x=>x[1]));
@@ -781,6 +831,48 @@ if(ME){const l1=lvl(ME.xp||0);if(l1>l0)S.lvlUp=l1;S.newB=BADGES(stats(),ME).filt
 catch(e){if(netErr(e)){queueAtt(pl);S.queued=true;ME.xp=(ME.xp||0)+S.sc;MYATT.push({uid:ME.id,ts:Date.now(),sc:S.sc,ok:S.ok,n:S.q.length,tot:pl.tot,avg:pl.avg,mode:S.mode})}}}
 CV="res";setURL("/results");app.className="narrow";head();V.res()}
 function burst(n){const c=["#FFC21A","#7C4DFF","#FF4D8D","#16B8DB","#17C98B","#FF8A3D"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="fly";d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%6]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s;border-radius:${Math.random()>.5?"50%":"2px"}`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+
+/* ===== مشاركة النتيجة كصورة / حفظها على الهاتف ===== */
+let SHOT=null;
+const shotMsg=p=>p>=90?"أسطورة!":p>=70?"أداء رائع":p>=50?"جيد، كمّل مراجعة":"لا تقلق، حاول مرة أخرى";
+async function shotDraw(){
+const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+const F='"Cairo","Readex Pro",Tahoma,Arial,sans-serif';
+try{await Promise.race([Promise.all([document.fonts.load("600 30px Cairo"),document.fonts.load("800 40px Cairo"),document.fonts.load("900 60px Cairo")]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+const n=S.q.length,p=Math.round(S.ok/n*100),tot=S.times.reduce((a,b)=>a+b,0),m=ME;
+const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+const T=(t,X,Y,f,col,dir)=>{x.font=f;x.fillStyle=col;x.direction=dir||"rtl";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(t,X,Y)};
+let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#5b4ce6");g.addColorStop(1,"#241f78");x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(W-40,110,250,0,7);x.fill();x.beginPath();x.arc(60,H-100,320,0,7);x.fill();
+/* الشعار + اسم الموقع */
+const name=cfg.site||"Vocab Arena";x.font="900 54px "+F;x.direction="ltr";const tw=x.measureText(name).width,lw=76,gap=18,lx=(W-(lw+gap+tw))/2,ly=62,sc=lw/64;
+x.save();x.translate(lx,ly);x.scale(sc,sc);x.fillStyle="#C98A00";rr(3,8,58,54,15);x.fill();x.fillStyle="#FFC533";rr(3,3,58,54,15);x.fill();x.fillStyle="#1C1846";x.fill(new Path2D("M14 15h11.5L32 36.5 38.5 15H50L37.6 47H26.4z"));x.fillStyle="#7C4DFF";rr(20,49,24,4,2);x.fill();x.restore();
+x.font="900 54px "+F;x.direction="ltr";x.textAlign="left";x.fillStyle="#fff";x.textBaseline="middle";x.fillText(name,lx+lw+gap,ly+lw/2);
+/* البطاقة */
+x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle="#fff";rr(70,190,940,950,60);x.fill();x.restore();
+/* المستخدم */
+if(m){const ax=540,ay=275,ar=48;let drew=false;
+if(m.av&&String(m.av).startsWith("data:")){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=m.av});x.save();x.beginPath();x.arc(ax,ay,ar,0,7);x.clip();x.drawImage(im,ax-ar,ay-ar,ar*2,ar*2);x.restore();drew=true}catch(e){}}
+if(!drew){x.fillStyle=AVC[[...m.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];x.beginPath();x.arc(ax,ay,ar,0,7);x.fill();T((m.name||"?").slice(0,1).toUpperCase(),ax,ay+18,"900 52px "+F,"#fff")}
+T(m.name,540,375,"800 44px "+F,"#16181d");T("المستوى "+lvl(m.xp||0)+" · "+rank(lvl(m.xp||0)),540,420,"600 30px "+F,"#5d636d")}
+else T("نتيجة اختبار",540,300,"800 44px "+F,"#16181d");
+T(shotMsg(p),540,505,"900 62px "+F,"#4f3fe0");
+/* الحلقة */
+const cx=540,cy=720,r=150;x.lineWidth=40;x.lineCap="round";x.strokeStyle="#e4e6ec";x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+if(p>0){let gr=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);gr.addColorStop(0,"#6d5efc");gr.addColorStop(1,"#a99bff");x.strokeStyle=gr;x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);x.stroke()}
+x.textBaseline="middle";T(p+"%",cx,cy+4,"900 108px "+F,"#16181d","ltr");x.textBaseline="alphabetic";
+T(S.ok+" صحيحة من "+n,540,950,"700 38px "+F,"#16181d");
+/* الإحصاءات */
+const bx=[[S.sc+"","النقاط"],[S.best+"","أفضل تتابع"],[fmt(tot),"الوقت الكلي"]];
+bx.forEach((b,i)=>{const X=100+i*300,Y=985;x.fillStyle="#f3f4f7";rr(X,Y,280,120,26);x.fill();T(b[0],X+140,Y+62,"900 50px "+F,"#4f3fe0","ltr");T(b[1],X+140,Y+99,"600 26px "+F,"#5d636d")});
+/* الذيل */
+T("هل تستطيع التفوّق عليّ؟",540,1220,"800 52px "+F,"#fff");
+T(location.host,540,1277,"600 32px "+F,"rgba(255,255,255,.85)","ltr");
+T(new Date().toLocaleDateString("ar-EG"),540,1320,"600 26px "+F,"rgba(255,255,255,.65)");
+return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/png"))}
+function shotOpen(){
+$("#mc").innerHTML=`<div class="mh"><div class="logo">${LOGO}<span>${esc(cfg.site)}</span></div><h1 id="mt">صورة نتيجتك</h1><p>شاركها مع أصدقائك أو احفظها على هاتفك.</p><button class="mx" data-a="close" aria-label="إغلاق"><i data-i=close></i></button></div><div class="mb"><img class="shotimg" src="${SHOT.url}" alt="صورة نتيجتك"><div class="row"><button class="go" data-a="shsend"><i data-i=share></i> مشاركة</button><button class="go ghost" data-a="shsave"><i data-i=down></i> حفظ الصورة</button></div><p class="note">يمكنك أيضاً الضغط مطولاً على الصورة لحفظها.</p></div>`;
+$("#mdl").hidden=false;R.classList.add("lock")}
 /* ===== الحساب والمتصدرون ===== */
 V.prof=()=>{const m=me(),s=stats(),xp=m.xp||0,goal=m.goal||100,wk=Object.entries(m.weak||{}).sort((a,b)=>b[1]-a[1]);
 app.innerHTML=`<div class="stack"><div class="card pf"><div class="avw">${av(m,104)}<button class="cam" data-a="pickav" aria-label="تغيير الصورة"><i data-i=camera></i></button><input type="file" id="avf" accept="image/*" hidden></div><div><h1>${esc(m.name)}${vb(m)}${m.role=="admin"?" <small>(مشرف)</small>":""}</h1><p class="sub">المستوى ${lvl(xp)} · ${rank(lvl(xp))} · ${xp} نقطة</p><button class="sm" style="margin:8px 0 0" data-a="fn"><i data-i=edit></i> تعديل الاسم</button> ${m.av?'<button class="sm" style="margin:8px 0 0" data-a="rmav">حذف الصورة</button>':""}${m.av?"":'<p class="sub" style="margin-top:6px">أضف صورة لتظهر في لوحة المتصدرين.</p>'}</div></div>
@@ -936,6 +1028,11 @@ daily:()=>{const d=dailyWords();if(!ME)return v("land");if(!d)return toast("لا
 const pm=P.mode,pc=P.cnt;useSec(d.sc);P.mode="mx";P.cnt=10;start(d.w);S.daily=true;P.mode=pm;P.cnt=pc},
 tps:()=>{const i=$("#tpi");i&&tpDone(i.value)},tpk:()=>tpDone("",true),
 tph2:()=>{if(S.mode!="tp"||S.lock||!S.cur)return;S.hint=true;const ph=$("#tph");ph&&(ph.textContent=[...S.cur.e].map((c,i)=>i==0||c==" "?c:"_").join(" "));const x=$("#tpi");x&&x.focus()},
+shimg:async()=>{if(!S||!S.q)return;try{const blob=await shotDraw();if(SHOT&&SHOT.url)URL.revokeObjectURL(SHOT.url);const n=S.q.length,p=Math.round(S.ok/n*100);SHOT={blob,url:URL.createObjectURL(blob),name:"vocab-arena-result.png",txt:"حصلت على "+p+"% ("+S.ok+"/"+n+") و"+S.sc+" نقطة في "+cfg.site+" — هل تستطيع التفوّق عليّ؟ "+location.origin};shotOpen()}catch(e){toast("تعذر إنشاء الصورة، حاول مرة أخرى","warn")}},
+shsend:async()=>{if(!SHOT)return;const f=new File([SHOT.blob],SHOT.name,{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:cfg.site,text:SHOT.txt});return}}catch(e){if(e&&e.name=="AbortError")return}ACT.shsave(true)},
+shsave:viaShare=>{if(!SHOT)return;const f=new File([SHOT.blob],SHOT.name,{type:"image/png"}),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+if(ios&&navigator.canShare){try{if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}}
+const a=document.createElement("a");a.href=SHOT.url;a.download=SHOT.name;document.body.appendChild(a);a.click();a.remove();toast(viaShare===true?"المشاركة غير مدعومة هنا، تم حفظ الصورة بدلاً منها":"تم حفظ الصورة على جهازك","ok")},
 share:async()=>{const n=S.q.length,p=Math.round(S.ok/n*100),txt="حصلت على "+p+"% ("+S.ok+"/"+n+") و"+S.sc+" نقطة في "+cfg.site+" — هل تستطيع التفوّق عليّ؟";
 try{if(navigator.share){await navigator.share({title:cfg.site,text:txt,url:location.origin});return}await navigator.clipboard.writeText(txt+" "+location.origin);toast("تم نسخ نتيجتك، شاركها مع أصدقائك","ok")}catch(e){}},
 annx:()=>{L.set("annx",cfg.ann||"");if(CV=="dash")V.dash();else if(CV=="land")V.land()},
