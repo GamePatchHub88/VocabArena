@@ -487,10 +487,40 @@ font-family:"Readex Pro",Cairo,system-ui,sans-serif;line-height:1.7;
 @media(max-width:600px){.qz{padding-top:26px}.q{padding:10px 0 16px}}
 @media(max-width:480px){.stats{gap:6px}.opts{gap:9px}.op{min-height:78px;font-size:.98rem}}
 @media(max-width:380px){.opts{grid-template-columns:1fr}.stats .st{font-size:.7rem}.stats .st b{font-size:1.05rem}}
+
+/* ===== تحسين ثيم الهيدر والفوتر + أدوات المشرف ===== */
+.topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 8%,var(--glass)),var(--glass));backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:0;box-shadow:0 1px 0 var(--ln),0 14px 32px -24px rgba(79,63,224,.55)}
+.topbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#6d5efc,#a99bff,#6d5efc,transparent);opacity:.5;pointer-events:none}
+.logo svg{transition:transform .25s ease}.logo:hover svg{transform:rotate(-6deg) scale(1.07)}
+.ib{transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}.ib:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.chipu{background:linear-gradient(var(--sfs),var(--sfs)) padding-box,linear-gradient(120deg,var(--ln),color-mix(in srgb,var(--pri) 45%,var(--ln))) border-box;transition:border-color .15s,box-shadow .15s}.chipu:hover{box-shadow:var(--sh)}
+.hnav .tn.on{background:linear-gradient(180deg,var(--pri-s),color-mix(in srgb,var(--pri) 20%,transparent));color:var(--pri);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 30%,transparent)}
+@media(min-width:980px){.hnav{padding:4px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln)}.hnav a:hover{background:var(--sfs);color:var(--ink);box-shadow:var(--sh)}}
+@media(max-width:899px){.tabbar{box-shadow:0 -16px 34px -24px rgba(79,63,224,.5)}.tabbar .nv.on{color:var(--pri)}.tabbar .nv.on::before{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#6d5efc,#a99bff)}}
+.ft-full{position:relative;overflow:hidden;border-top:0;background:radial-gradient(900px 340px at 85% -10%,rgba(109,94,252,.24),transparent 70%),radial-gradient(600px 260px at 5% 110%,rgba(91,76,230,.15),transparent 70%),linear-gradient(180deg,#070914,#04050a)}
+.ft-full::before{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#6d5efc,#a99bff,#6d5efc,transparent)}
+.ft-full .wrap{position:relative}
+.ft-brand p{color:#9aa1b4}
+.ft-tags span{background:rgba(109,94,252,.1);border-color:rgba(109,94,252,.35);color:#c3b9ff}
+.ft-col h4{position:relative;padding-bottom:10px;margin-bottom:14px}.ft-col h4::after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:28px;height:3px;border-radius:3px;background:linear-gradient(90deg,#6d5efc,#a99bff)}
+.ft-col a,.ft-col button.fl{transition:color .15s,padding .15s}.ft-col a:hover,.ft-col button.fl:hover{padding-inline-start:6px}
+.ft-bot{border-top:1px solid rgba(255,255,255,.08)}
+.ft-up{background:rgba(255,255,255,.03)}.ft-up:hover{background:rgba(109,94,252,.2)}
+.ft-mini{position:relative;margin-top:14px;border-top:0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--pri) 6%,transparent))}
+.ft-mini::before{content:"";position:absolute;inset-inline:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pri) 55%,var(--ln)),transparent)}
+.utb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--mu);font-weight:700}
+.utb .sm.pri{background:var(--btn);color:#fff;border-color:transparent;display:inline-flex;align-items:center;gap:6px;padding:8px 14px}
+.un{display:inline-flex;align-items:center;gap:8px}
+.eav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.impb{position:fixed;z-index:70;inset-inline:12px;bottom:18px;max-width:560px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:linear-gradient(120deg,#b45309,#d97706);color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 18px 40px -16px rgba(180,83,9,.7)}
+.impb[hidden]{display:none}.impb span{display:flex;align-items:center;gap:8px;min-width:0}.impb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.impb .ic{width:18px;height:18px;flex:none}
+.impb button{border:0;border-radius:10px;padding:8px 14px;background:#fff;color:#92400e;font:800 .85rem "Cairo",sans-serif;cursor:pointer;white-space:nowrap}
+@media(max-width:899px){.impb{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
+<div class="impb" id="impb" hidden></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"></div>
 <div class="shell out" id="shell">
@@ -567,6 +597,7 @@ $("#tabbar").innerHTML=h;
 const hTop=items.map(([k,i,l])=>`<a class="tn ${on==k?"on":""}" href="${urlOf(k)}" data-a="v" data-v="${k}"${on==k?' aria-current="page"':""}><i data-i="${i}"></i><span>${l}</span></a>`).join("");
 $("#hb").innerHTML=m?`<button class="chipu" data-a="v" data-v="dash" aria-label="لوحة التحكم" title="لوحة التحكم">${av(m,34)}<em class="nm">${esc(m.name)}</em>${vb(m)}</button><button class="ib logout" data-a="out" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i data-i=logout></i></button>`:"";
 $("#pt").textContent=TTL[CV]||"";
+{const ib=$("#impb");if(ib){ib.hidden=!(m&&m.imp);ib.innerHTML=m&&m.imp?`<span><i data-i=eye></i><em style="font-style:normal">تتصفّح بحساب</em> <b>${esc(m.name)}</b></span><button data-a="usrback">العودة لحسابي</button>`:""}}
 $("#hn").innerHTML=m?hTop:`<a data-a="scr" data-t="feat">المميزات</a><a data-a="scr" data-t="how">كيف تعمل</a><a data-a="scr" data-t="crs">المقررات</a><a data-a="scr" data-t="faq">الأسئلة الشائعة</a><button class="bt hn-cta2" data-a="login">تسجيل الدخول</button>${cfg.reg?'<button class="bt pri hn-cta" data-a="reg">إنشاء حساب</button>':""}`;
 $("#ha").innerHTML=m?"":`<button class="bt" data-a="login"><i data-i=user></i> تسجيل الدخول</button>${cfg.reg?'<button class="bt pri reg" data-a="reg">ابدأ الآن</button>':""}`;
 $("#ft").innerHTML=(m&&CV!="land")?foot(1):foot(0);
@@ -715,7 +746,7 @@ V.admin=()=>{const m=me();if(!m||m.role!="admin")return v("home");
 const tabs=[["over","<i data-i=chart></i> نظرة عامة"],["usr","<i data-i=users></i> المستخدمون"],["wrd","<i data-i=book></i> الكلمات"],["res","<i data-i=note></i> النتائج"],["set","<i data-i=gear></i> الإعدادات"]];let h="";
 if(A.t=="over"){const tot=att.reduce((s,a)=>s+a.n,0),ok=att.reduce((s,a)=>s+a.ok,0),wc={};users.forEach(u=>Object.entries(u.weak||{}).forEach(([e,c])=>wc[e]=(wc[e]||0)+c));const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,8);
 h=`<div class="grid"><div class="st"><b>${users.length}</b>مستخدم</div><div class="st"><b>${users.filter(u=>u.on).length}</b>نشط الآن</div><div class="st"><b>${att.length}</b>اختبار</div><div class="st"><b>${pool().length}</b>كلمة</div><div class="st"><b>${tot?Math.round(ok/tot*100):0}%</b>متوسط الدقة</div><div class="st"><b>${att.length?(att.reduce((s,a)=>s+a.avg,0)/att.length).toFixed(1):0}ث</b>متوسط السؤال</div></div><h2>أصعب الكلمات على الطلاب</h2>${top.length?top.map(([e,c])=>`<div class="wi"><span>${esc(e)}</span><span>${c} خطأ</span></div>`).join(""):'<p class="sub">لا بيانات بعد</p>'}`}
-if(A.t=="usr")h=`<div class="tw"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>XP</th><th>انضم</th><th></th></tr>${users.map(u=>`<tr><td>${esc(u.name)}${vb(u)}${u.banned?" <i data-i=ban></i>":""}</td><td>${u.role=="admin"?"مشرف":"طالب"}</td><td><span class="onl ${u.on?"on":""}"><i></i>${u.on?"نشط الآن":ago(u.seen)}</span></td><td>${u.xp||0}</td><td>${new Date(u.at).toLocaleDateString("ar-EG")}</td><td><button class="sm vf" data-a="ver" data-id="${u.id}">${u.verified?"إلغاء التوثيق":"توثيق"}</button><button class="sm" data-a="role" data-id="${u.id}">${u.role=="admin"?"إلغاء الإشراف":"ترقية"}</button><button class="sm" data-a="ban" data-id="${u.id}">${u.banned?"فك الحظر":"حظر"}</button><button class="sm" data-a="rpw" data-id="${u.id}">كلمة سر</button><button class="sm dn" data-a="du" data-id="${u.id}">حذف</button></td></tr>`).join("")}</table></div>`;
+if(A.t=="usr")h=`<div class="utb"><button class="sm pri" data-a="usrnew"><i data-i=user></i> مستخدم جديد</button><span>${users.length} مستخدم</span></div><div class="tw"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>XP</th><th>انضم</th><th></th></tr>${users.map(u=>`<tr><td><span class="un">${av(u,28)}${esc(u.name)}${vb(u)}${u.banned?" <i data-i=ban></i>":""}</span></td><td>${u.role=="admin"?"مشرف":"طالب"}</td><td><span class="onl ${u.on?"on":""}"><i></i>${u.on?"نشط الآن":ago(u.seen)}</span></td><td>${u.xp||0}</td><td>${new Date(u.at).toLocaleDateString("ar-EG")}</td><td><button class="sm" data-a="usredit" data-id="${u.id}">تعديل</button>${u.id==ME.id||u.banned?"":`<button class="sm" data-a="usrimp" data-id="${u.id}">دخول بحسابه</button>`}<button class="sm vf" data-a="ver" data-id="${u.id}">${u.verified?"إلغاء التوثيق":"توثيق"}</button><button class="sm" data-a="role" data-id="${u.id}">${u.role=="admin"?"إلغاء الإشراف":"ترقية"}</button><button class="sm" data-a="ban" data-id="${u.id}">${u.banned?"فك الحظر":"حظر"}</button><button class="sm" data-a="rpw" data-id="${u.id}">كلمة سر</button><button class="sm dn" data-a="du" data-id="${u.id}">حذف</button></td></tr>`).join("")}</table></div>`;
 if(A.t=="wrd"){A.s=Math.min(A.s||0,secs.length-1);const sc=secs[A.s];units=sc.units;if(A.u>=units.length)A.u=0;const u=units[A.u];h=`<h2>القسم</h2><select data-a="ss">${secs.map((x,i)=>`<option value="${i}" ${i==A.s?"selected":""}>${esc(x.n)}${x.avail?"":" (مغلق)"}</option>`).join("")}</select><div><button class="sm" data-a="asec">+ قسم</button><button class="sm" data-a="rsec">إعادة تسمية</button><button class="sm" data-a="tsec">${sc.avail?"إغلاق القسم":"إتاحة القسم"}</button><button class="sm dn" data-a="dsec">حذف القسم</button></div><h2>الوحدة</h2><select data-a="su">${units.map((x,i)=>`<option value="${i}" ${i==A.u?"selected":""}>${esc(x.n)} (${x.w.length})</option>`).join("")}</select><div><button class="sm" data-a="au">+ وحدة</button><button class="sm" data-a="ru">إعادة تسمية</button><button class="sm dn" data-a="dun">حذف الوحدة</button></div>
 <h2>إضافة كلمة</h2><div class="row"><input id="ne" placeholder="English" dir="ltr"><input id="na" placeholder="المعنى بالعربية"></div><button class="go" style="margin:0 0 14px;padding:10px" data-a="aw">إضافة</button>
 <div class="wl" style="max-height:420px">${u.w.map((w,i)=>`<div class="wi" style="background:var(--card)"><span>${esc(w.e)}</span><span>${esc(w.a)} <button class="sm" data-a="ew" data-i="${i}"><i data-i=edit></i></button><button class="sm dn" data-a="dw" data-i="${i}"><i data-i=trash></i></button></span></div>`).join("")}</div>`}
@@ -728,6 +759,19 @@ app.innerHTML=`<div class="card"><h1><i data-i=gear></i> لوحة الإدارة
 /* ===== الأوامر ===== */
 const cropAv=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=112;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};im.onerror=()=>no(new Error("تعذر قراءة الصورة"));im.src=u});
 document.addEventListener("change",async e=>{if(e.target.id!="avf"||!e.target.files[0])return;try{await api("act",{a:"avatar",img:await cropAv(e.target.files[0])});await load();head();V.prof()}catch(er){alert(er.message)}});
+
+let EU=null;
+const usrAv=()=>{const e=$("#euav");if(!e||!EU)return;const nm=($("#eun")&&$("#eun").value.trim())||(EU.u&&EU.u.name)||"?";e.innerHTML=EU.img===undefined?av(EU.u?{...EU.u,name:nm}:{name:nm},84):EU.img?`<img class="av" style="--s:84px" src="${EU.img}" alt="">`:av({name:nm},84)};
+const usrForm=u=>{const nw=!u;return `<div class="mh"><div class="logo">${LOGO}<span>${esc(cfg.site)}</span></div><h1 id="mt">${nw?"مستخدم جديد":"تعديل المستخدم"}</h1><p>${nw?"أنشئ حساباً جاهزاً للدخول فوراً.":esc(u.name)}</p><button class="mx" data-a="close" aria-label="إغلاق"><i data-i=close></i></button></div>
+<div class="mb"><div style="height:18px"></div>
+<div class="eav"><span id="euav"></span><button class="sm" data-a="usrpick" type="button"><i data-i=camera></i> الصورة</button><button class="sm dn" data-a="usrrm" type="button">إزالة</button><input type="file" id="euf" accept="image/*" hidden></div>
+<label for="eun">الاسم</label><input id="eun" dir="ltr" autocomplete="off" value="${nw?"":esc(u.name)}">
+<label for="eup">${nw?"كلمة المرور":"كلمة مرور جديدة (اختياري)"}</label><input id="eup" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+${nw?'<label for="eur">الدور</label><select id="eur"><option value="user">طالب</option><option value="admin">مشرف</option></select>':`<label for="eux">النقاط (XP)</label><input id="eux" type="number" min="0" dir="ltr" value="${u.xp||0}">`}
+<div class="err" id="er" role="alert"></div>
+<button class="go" data-a="${nw?"usrmk":"usrsave"}">${nw?"إنشاء الحساب":"حفظ التعديلات"}</button></div>`};
+document.addEventListener("change",async e=>{if(e.target.id!="euf"||!e.target.files[0]||!EU)return;try{EU.img=await cropAv(e.target.files[0]);usrAv()}catch(er){alert(er.message)}});
+document.addEventListener("input",e=>{if(e.target.id=="eun"&&EU&&EU.img===undefined&&!(EU.u&&EU.u.av))usrAv()});
 const ACTX={
 quick:()=>{const sc=firstSec();if(!sc)return alert("لا توجد أقسام متاحة بعد");useSec(sc);P.cnt=10;P.mode="mx";ACT.go()},
 qstudy:()=>{const sc=firstSec();if(!sc)return alert("لا توجد أقسام متاحة بعد");useSec(sc);ACT.study()},
@@ -764,13 +808,21 @@ top:()=>window.scrollTo({top:0,behavior:"smooth"}),dsp:()=>speak(D.w[0]),
 dm:d=>{if(D.lock)return;D.lock=true;const i=+d.i,ok=D.o[i]===D.w,bs=[...document.querySelectorAll("#demo .op")];bs.forEach(b=>b.disabled=true);bs[D.o.indexOf(D.w)].classList.add("ok");
 if(ok){D.st++;D.xp+=10+Math.min(D.st,5)*2;sOk();burst(10)}else{bs[i].classList.add("no");D.st=0;sNo()}
 $("#dst").textContent=D.st;$("#dxp").textContent=D.xp;clearTimeout(D.t);D.t=setTimeout(()=>{D.i++;dmNew();demoDraw()},ok?900:1400)},weakany:()=>{const m=me();if(!m)return;const ps=secs.filter(x=>x.avail&&x.units.length);if(!ps.length)return;cur=ps[0].id;units=ps[0].units;P.sel=new Set(units.map((_,i)=>i));ACT.weak()},
-auth:async()=>{const n=$("#un").value.trim(),p=$("#pw").value,er=$("#er");try{const d=await api(authMode=="in"?"login":"register",{n,p});TK=d.token;L.set("tk",TK);await load();closeAuth(1);const nx=NEXT;NEXT=null;if(nx)route(nx);else{REP=true;v("dash");REP=false}}catch(e){er.textContent=e.message}},
-out:async()=>{TK="";L.set("tk","");L.set("snap",null);await load();v("land");window.scrollTo(0,0)},ent:d=>ME?enter(d.id):v("land"),soon:()=>alert("هذا القسم سيتاح قريباً"),
+auth:async()=>{const n=$("#un").value.trim(),p=$("#pw").value,er=$("#er");try{const d=await api(authMode=="in"?"login":"register",{n,p});TK=d.token;L.set("tk",TK);L.set("admtk","");await load();closeAuth(1);const nx=NEXT;NEXT=null;if(nx)route(nx);else{REP=true;v("dash");REP=false}}catch(e){er.textContent=e.message}},
+out:async()=>{TK="";L.set("tk","");L.set("snap",null);L.set("admtk","");await load();v("land");window.scrollTo(0,0)},ent:d=>ME?enter(d.id):v("land"),soon:()=>alert("هذا القسم سيتاح قريباً"),
 cpw:()=>{const p=prompt("كلمة المرور الجديدة (6 أحرف على الأقل)");if(!p||p.length<6)return;act({a:"cpw",p},()=>{alert("تم التغيير");v(app.querySelector(".tabs")?"admin":"prof")})},
 tab:d=>{A.t=d.k;setURL(urlOf("admin"));V.admin()},su:()=>{},
 role:d=>act({a:"role",id:d.id},()=>{V.admin();head()}),
 ban:d=>act({a:"ban",id:d.id},()=>V.admin()),
 ver:d=>act({a:"ver",id:d.id},()=>{V.admin();head()}),
+usrnew:()=>{EU={id:null,img:undefined,u:null};$("#mc").innerHTML=usrForm(null);usrAv();$("#mdl").hidden=false;R.classList.add("lock");setTimeout(()=>{const x=$("#eun");x&&x.focus()},30)},
+usredit:d=>{const u=users.find(x=>x.id==d.id);if(!u)return;EU={id:u.id,img:undefined,u};$("#mc").innerHTML=usrForm(u);usrAv();$("#mdl").hidden=false;R.classList.add("lock")},
+usrpick:()=>$("#euf").click(),
+usrrm:()=>{if(!EU)return;EU.img="";usrAv()},
+usrmk:async()=>{const er=$("#er");try{const o={a:"cu",n:$("#eun").value.trim(),p:$("#eup").value,role:$("#eur").value};if(EU.img)o.img=EU.img;await api("act",o);await load();closeAuth(1);head();V.admin()}catch(e){er.textContent=e.message}},
+usrsave:async()=>{const er=$("#er");try{const pw=$("#eup").value,xp=$("#eux").value;if(pw&&pw.length<6)throw new Error("كلمة المرور 6 أحرف على الأقل");const o={a:"eu",id:EU.id,n:$("#eun").value.trim(),xp:xp===""?undefined:+xp};if(EU.img!==undefined)o.img=EU.img;await api("act",o);if(pw)await api("act",{a:"rpw",id:EU.id,p:pw});await load();closeAuth(1);head();V.admin()}catch(e){er.textContent=e.message}},
+usrimp:async d=>{const u=users.find(x=>x.id==d.id);if(!u||!confirm("الدخول بحساب «"+u.name+"»؟\nلن تُسجَّل نتائجك ونقاطك أثناء التصفّح بحسابه."))return;try{const r=await api("act",{a:"imp",id:d.id});L.set("admtk",TK);TK=r.token;L.set("tk",TK);L.set("snap",null);await load();v("dash")}catch(e){alert(e.message)}},
+usrback:async()=>{const a=L.get("admtk","");L.set("admtk","");L.set("snap",null);TK=a;L.set("tk",a);await load();if(ME&&ME.role=="admin"){A.t="usr";v("admin")}else v("land")},
 rpw:d=>{const u=users.find(x=>x.id==d.id),p=prompt("كلمة مرور جديدة للمستخدم "+u.name,"123456");if(p&&p.length>=6)act({a:"rpw",id:d.id,p},()=>alert("تم"))},
 du:d=>{const u=users.find(x=>x.id==d.id);if(confirm("حذف "+u.name+" ونتائجه؟"))act({a:"du",id:d.id},()=>V.admin())},
 ss:()=>{},asec:()=>{const n=prompt("اسم القسم (مثال: الصف الثاني الثانوي)");if(n){secs.push({id:"s"+Date.now().toString(36),n,avail:false,units:[{n:"Unit 1",w:[]}]});A.s=secs.length-1;A.u=0;save();V.admin()}},rsec:()=>{const n=prompt("الاسم الجديد",secs[A.s].n);if(n){secs[A.s].n=n;save();V.admin()}},tsec:()=>{secs[A.s].avail=!secs[A.s].avail;save();V.admin()},dsec:()=>{if(secs.length>1&&confirm("حذف القسم وكل وحداته؟")){secs.splice(A.s,1);A.s=0;A.u=0;save();V.admin()}},
