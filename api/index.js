@@ -1,6 +1,10 @@
 const { MongoClient } = require("mongodb"), crypto = require("crypto"), seed = require("./seed.js");
 let cli;
 const db = async () => { cli = cli || new MongoClient(process.env.MONGODB_URI).connect(); return (await cli).db(process.env.MONGODB_DB || "vocab_arena"); };
+let ready, adminOk = false;   // تهيئة تُنفَّذ مرة واحدة لكل نسخة تشغيل (وليس في كل طلب)
+const init = d => ready = ready || Promise.allSettled([
+  d.collection("users").createIndex({ id: 1 }), d.collection("users").createIndex({ ln: 1 }), d.collection("users").createIndex({ xp: -1 }),
+  d.collection("attempts").createIndex({ uid: 1, ts: -1 }), d.collection("attempts").createIndex({ ts: -1 })]);
 const SEC = process.env.JWT_SECRET || "";
 const mac = b => crypto.createHmac("sha256", SEC).update(b).digest("base64url");
 const tok = u => { const b = Buffer.from(JSON.stringify({ id: u.id, exp: Date.now() + 30 * 864e5 })).toString("base64url"); return b + "." + mac(b); };
@@ -27,12 +31,15 @@ module.exports = async (req, res) => {
     const route = String(req.query.r || ""), b = req.body || {};
     let cf = await C.findOne({ _id: "main" });
     if (!cf) { cf = { _id: "main", cfg: { site: "Vocab Arena", sw: 10, reg: true }, secs: [{ id: "s1", n: "الصف الأول الثانوي", avail: true, units: toU(seed) }] }; await C.insertOne(cf); }
-    if (process.env.ADMIN_PASSWORD && !(await U.findOne({ role: "admin" }))) {
+    await init(d);
+    if (process.env.ADMIN_PASSWORD && !adminOk && !(await U.findOne({ role: "admin" }))) {
       const n = process.env.ADMIN_USERNAME || "admin";
       await U.insertOne({ id: "u1", name: n, ln: n.toLowerCase(), hash: hp(process.env.ADMIN_PASSWORD), role: "admin", at: Date.now(), xp: 0, weak: {} });
     }
+    adminOk = true;
     const p = verify((req.headers.authorization || "").slice(7));
-    const found = p && (await U.findOne({ id: p.id }));
+    const guest = req.query.g === "1";   // طلب الزائر: يُعامَل كزائر دائماً فيصلح للتخزين المؤقت العام بأمان
+    const found = !guest && p && (await U.findOne({ id: p.id }));
     const user = found && !found.banned ? found : null;
     // علامة النشاط: نسجّل آخر ظهور (بحد أقصى مرة كل 30 ثانية لتخفيف الكتابة في القاعدة)
     if (user && (!user.seen || Date.now() - user.seen > 30e3)) { user.seen = Date.now(); await U.updateOne({ id: user.id }, { $set: { seen: user.seen } }); }
@@ -56,14 +63,21 @@ module.exports = async (req, res) => {
     }
     if (route === "state") {
       const admin = user && user.role === "admin";
-      const stats = await AT.aggregate([{ $group: { _id: "$uid", best: { $max: "$sc" }, n: { $sum: 1 } } }]).toArray();
-      const sm = Object.fromEntries(stats.map(x => [x._id, x]));
-      const wkA = await AT.aggregate([{ $match: { ts: { $gte: Date.now() - 7 * 864e5 } } }, { $group: { _id: "$uid", wx: { $sum: "$sc" } } }]).toArray();
-      const wm = Object.fromEntries(wkA.map(x => [x._id, x.wx]));
-      const topW = wkA.sort((a, b) => b.wx - a.wx).slice(0, 20).map(x => x._id);
-      const top0 = await U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray();
-      const have = new Set(top0.map(u => u.id)), more = topW.filter(i => !have.has(i));
-      const top = more.length ? top0.concat(await U.find({ id: { $in: more }, banned: { $ne: true } }).toArray()) : top0;
+      let board = [], my = [];
+      if (user) {   // اللوحة والإحصاءات للمسجّلين فقط، وتُجلب بالتوازي بدل التتابع
+        const since = Date.now() - 7 * 864e5;
+        const [stats, wkA, top0, mine] = await Promise.all([
+          AT.aggregate([{ $group: { _id: "$uid", best: { $max: "$sc" }, n: { $sum: 1 } } }]).toArray(),
+          AT.aggregate([{ $match: { ts: { $gte: since } } }, { $group: { _id: "$uid", wx: { $sum: "$sc" } } }]).toArray(),
+          U.find({ banned: { $ne: true } }).sort({ xp: -1 }).limit(20).toArray(),
+          AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()]);
+        const sm = Object.fromEntries(stats.map(x => [x._id, x])), wm = Object.fromEntries(wkA.map(x => [x._id, x.wx]));
+        const topW = wkA.sort((a, b) => b.wx - a.wx).slice(0, 20).map(x => x._id);
+        const have = new Set(top0.map(u => u.id)), more = topW.filter(i => !have.has(i));
+        const top = more.length ? top0.concat(await U.find({ id: { $in: more }, banned: { $ne: true } }).toArray()) : top0;
+        board = top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u), on: isOn(u) }));
+        my = mine.reverse();
+      }
       const out = {
         cfg: cf.cfg,
         secs: cf.secs.map(s => {
@@ -71,14 +85,15 @@ module.exports = async (req, res) => {
           if (!user) return { id: s.id, n: s.n, avail: !!s.avail, uc, units: [] };   // الزائر لا يحصل على أي كلمات قبل تسجيل الدخول
           return s.avail || admin ? { ...s, uc } : { id: s.id, n: s.n, avail: false, uc: 0, units: [] };
         }),
-        me: user && strip(user),
-        my: user ? (await AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()).reverse() : [],
-        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u), on: isOn(u) }))
+        me: user && strip(user), my, board
       };
       if (admin) {
-        out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(stripA);
-        out.att = (await AT.find({}).sort({ ts: -1 }).limit(500).toArray()).reverse();
+        const [us, at] = await Promise.all([U.find({}).sort({ at: 1 }).toArray(), AT.find({}).sort({ ts: -1 }).limit(500).toArray()]);
+        out.users = us.map(stripA);
+        out.att = at.reverse();
       }
+      // الزائر: نسخة عامة مخزّنة على الحافة (تُحدَّث كل 20 ثانية) ⇒ تحميل فوري. أما المسجّل فلا تُخزَّن بياناته أبداً.
+      res.setHeader("Cache-Control", guest ? "public, s-maxage=20, stale-while-revalidate=300" : "private, no-store");
       return send(200, out);
     }
     if (route === "act") {
