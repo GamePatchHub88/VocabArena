@@ -9,7 +9,9 @@ const hp = (p, s = crypto.randomBytes(16).toString("hex")) => s + ":" + crypto.s
 const cp = (p, h) => { try { const [s, k] = h.split(":"); return crypto.timingSafeEqual(Buffer.from(hp(p, s).split(":")[1], "hex"), Buffer.from(k, "hex")); } catch { return false; } };
 const toU = D => D.map(u => ({ n: u[0], w: u[1].split(";").map(p => { const i = p.indexOf("="); return { e: p.slice(0, i), a: p.slice(i + 1) }; }) }));
 const vf = u => u.role === "admin" ? u.verified !== false : u.verified === true;   // شارة التوثيق: افتراضية للمشرف، وبمنح المشرف لغيره
-const strip = ({ hash, _id, ln, ...r }) => ({ ...r, verified: vf(r) });
+const ONLINE = 150e3;   // يُعدّ «نشطاً» إن ظهر خلال آخر دقيقتين ونصف
+const isOn = u => !!u.seen && Date.now() - u.seen < ONLINE;
+const strip = ({ hash, _id, ln, ...r }) => ({ ...r, verified: vf(r), on: isOn(r) });
 const stripA = u => ({ ...strip(u), av: undefined, hasAv: !!u.av });   // قائمة المشرف بدون الصور الثقيلة
 const str = (v, n) => String(v ?? "").slice(0, n);
 const clean = secs => (Array.isArray(secs) ? secs : []).slice(0, 30).map(s => ({
@@ -32,6 +34,9 @@ module.exports = async (req, res) => {
     const p = verify((req.headers.authorization || "").slice(7));
     const found = p && (await U.findOne({ id: p.id }));
     const user = found && !found.banned ? found : null;
+    // علامة النشاط: نسجّل آخر ظهور (بحد أقصى مرة كل 30 ثانية لتخفيف الكتابة في القاعدة)
+    if (user && (!user.seen || Date.now() - user.seen > 30e3)) { user.seen = Date.now(); await U.updateOne({ id: user.id }, { $set: { seen: user.seen } }); }
+    if (route === "ping") return send(200, { ok: 1 });
 
     if (route === "register") {
       if (!cf.cfg.reg) return send(403, { error: "التسجيل مغلق حالياً" });
@@ -68,7 +73,7 @@ module.exports = async (req, res) => {
         }),
         me: user && strip(user),
         my: user ? (await AT.find({ uid: user.id }).sort({ ts: -1 }).limit(100).toArray()).reverse() : [],
-        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u) }))
+        board: !user ? [] : top.map(u => ({ id: u.id, name: u.name, xp: u.xp || 0, best: sm[u.id]?.best || 0, n: sm[u.id]?.n || 0, wx: wm[u.id] || 0, av: u.av || "", verified: vf(u), on: isOn(u) }))
       };
       if (admin) {
         out.users = (await U.find({}).sort({ at: 1 }).toArray()).map(stripA);
