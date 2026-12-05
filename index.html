@@ -10,7 +10,7 @@
 /* تطبيق الثيم المحفوظ قبل أول رسم للصفحة (يمنع الوميض) */
 (function(){var d=document.documentElement,t=null;try{t=JSON.parse(localStorage.getItem("va_theme"))}catch(e){}
 if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
-d.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#06070d":"#ffffff"})();
+d.dataset.theme=t;try{var pf=JSON.parse(localStorage.getItem("va_perf")),nc=navigator.connection;if((pf&&Date.now()-pf.t<2592e5)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(nc&&nc.saveData))d.classList.add("perf")}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#06070d":"#ffffff"})();
 </script>
 <meta name="description" content="Vocab Arena – اختبارات تسميع الكلمات الإنجليزية لطلاب الثانوية مع نقاط ومستويات ولوحة متصدرين">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="Vocab Arena">
@@ -697,6 +697,18 @@ html{font-size:calc(16px*var(--fs,1))}
 .win,.chipf,.num,.pill{-webkit-backdrop-filter:none;backdrop-filter:none}
 .shell .topbar{background:color-mix(in srgb,var(--sfs) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media(max-width:899px){.shell.in .tabbar{background:color-mix(in srgb,var(--sfs) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+
+/* ===== هيدر معتم بلا تمويه (أسرع + لا يظهر ما خلفه) + وضع الأداء التلقائي ===== */
+.shell .topbar{background:color-mix(in srgb,var(--sfs) 96%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(max-width:899px){.shell.in .tabbar{background:color-mix(in srgb,var(--sfs) 96%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.shell::before{background:linear-gradient(to bottom,var(--bg) 0,color-mix(in srgb,var(--bg) 90%,transparent) 55%,transparent)}
+html.perf #sky{display:none}
+html.perf *,html.perf *::before,html.perf *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.perf .win,html.perf .chipf,html.perf .pill i.dot,html.perf .avo .on,html.perf .mq-t{animation:none!important}
+html.perf{--sh:0 1px 2px rgba(0,0,0,.12)}
+html.perf .win,html.perf .chipf,html.perf .mq{box-shadow:none}
+html.perf .mdl{background:rgba(3,4,10,.82)}
+html.perf .shell.out.mo::after{background:rgba(6,7,13,.6)}
 </style>
 </head>
 <body>
@@ -1214,14 +1226,17 @@ let w=0,h=0,S=[],sh=[],mx=0,my=0,t=0,last=0,raf=0,vis=true;
 const draw=()=>{x.clearRect(0,0,w,h);for(const s of S){x.globalAlpha=RDC?.7:.35+.65*Math.abs(Math.sin(t*s.s+s.p));x.fillStyle=s.c;const px=(s.x+mx*s.z+w)%w,py=(s.y+my*s.z+h)%h;if(s.r>1.1){x.beginPath();x.arc(px,py,s.r,0,6.28);x.fill()}else x.fillRect(px-s.r,py-s.r,s.r*2,s.r*2)}
 x.globalAlpha=1;if(!RDC){if(Math.random()<.012&&sh.length<2)sh.push({x:Math.random()*w,y:Math.random()*h*.5,l:0});sh=sh.filter(m=>m.l<30);for(const m of sh){m.x-=28;m.y+=14;m.l++;const g=x.createLinearGradient(m.x,m.y,m.x+90,m.y-45);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+90,m.y-45);x.stroke()}t+=.033}};
 const loop=ts=>{raf=requestAnimationFrame(loop);if(ts-last<33||window.__scr)return;last=ts;draw()};
-const start=()=>{if(!raf&&!RDC&&vis&&!document.hidden&&R.dataset.theme!="light")raf=requestAnimationFrame(loop)},stop=()=>{cancelAnimationFrame(raf);raf=0};
-const build=()=>{const nw=cv.clientWidth,nh=cv.clientHeight;if(!nw||!nh||(nw===w&&nh===h))return;const d=Math.min(devicePixelRatio||1,sm?1.5:2);w=nw;h=nh;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);
+const start=()=>{if(!raf&&!RDC&&vis&&!document.hidden&&R.dataset.theme!="light"&&!R.classList.contains("perf"))raf=requestAnimationFrame(loop)},stop=()=>{cancelAnimationFrame(raf);raf=0};
+const build=()=>{const nw=cv.clientWidth,nh=cv.clientHeight;if(!nw||!nh||(nw===w&&nh===h))return;const d=Math.min(devicePixelRatio||1,lite?1:1.5);w=nw;h=nh;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);
 S=Array.from({length:Math.min(lite?110:260,Math.floor(w*h/dense))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*1.5+.4,z:Math.random()*14+2,c:Math.random()<.12?"#c3b9ff":"#ffffff"}));draw()};
 if("ResizeObserver" in window)new ResizeObserver(build).observe(cv);else{addEventListener("resize",build);build()}
 document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
-new MutationObserver(()=>R.dataset.theme=="light"?stop():start()).observe(R,{attributes:true,attributeFilter:["data-theme"]});
+new MutationObserver(()=>R.dataset.theme=="light"||R.classList.contains("perf")?stop():start()).observe(R,{attributes:true,attributeFilter:["data-theme","class"]});
 if(matchMedia("(pointer:fine)").matches&&!RDC)addEventListener("mousemove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});start()}
 (window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>sky($("#sky")),{timeout:1500});
+/* ===== وضع الأداء التلقائي: يقيس سلاسة الرسم بعد الإقلاع، وعلى الجهاز البطيء يوقف المؤثرات الثقيلة (يُحفظ 3 أيام) ===== */
+{const D=document.documentElement;if(!D.classList.contains("perf")&&!RDC){let dead=0;document.addEventListener("visibilitychange",()=>{dead=1},{once:true});
+setTimeout(()=>{if(dead||document.hidden)return;const f=[];let l=0;const st=ts=>{if(dead||document.hidden)return;if(l)f.push(ts-l);l=ts;if(f.length<50)requestAnimationFrame(st);else{f.sort((x,y)=>x-y);if(f[25]>26){D.classList.add("perf");L.set("perf",{t:Date.now()})}else L.set("perf",null)}};requestAnimationFrame(st)},2500)}}
 /* ===== علامة النشاط: نبضة كل دقيقة + تحديث الحالات الظاهرة ===== */
 const beat=()=>{if(TK&&!document.hidden)api("ping",{}).catch(()=>{})};
 setInterval(beat,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
