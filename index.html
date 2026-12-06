@@ -744,6 +744,21 @@ textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(10
 .bres .okc{color:var(--ok);font-weight:800}.bres .erc{color:var(--no);font-weight:800}
 .bres td:nth-child(2){direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 .utb .sm{display:inline-flex;align-items:center;gap:6px}
+
+/* ===== إصلاحات ريسبونسف إضافية: الأسماء الطويلة + صفوف المتصدرين على الشاشات الضيقة ===== */
+.lvb{min-width:min(200px,100%);max-width:100%}
+.welcome h1,.rk .g,.card h1,.card h3{overflow-wrap:break-word}
+.welcome h1{font-size:clamp(1.25rem,5.6vw,1.8rem);line-height:1.35}
+.rk .g{line-height:1.5}
+.rk .g small{display:block;margin-top:2px;font-weight:600;line-height:1.55;color:var(--mu)}
+.rk>.vx{flex:none;white-space:nowrap}
+@media(max-width:420px){
+.rk{gap:8px;padding:10px}
+.rk>b:first-child{width:30px;height:30px;font-size:.85rem}
+.rk .g{font-size:.95rem}
+.rk .g small{font-size:.74rem}
+.rk .vx{font-size:.95rem}
+}
 </style>
 </head>
 <body>
