@@ -759,6 +759,32 @@ textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(10
 .rk .g small{font-size:.74rem}
 .rk .vx{font-size:.95rem}
 }
+
+/* ===== لوحة الإدارة على الهاتف ===== */
+.tabs{flex-wrap:wrap;overflow:visible}
+.utb{flex-wrap:wrap}
+.tw td.act{white-space:normal}
+.tw td.act .sm{margin:2px}
+@media(max-width:700px){
+.utb>span{flex:1 1 100%}
+.utb .sm{flex:1 1 auto;justify-content:center}
+.ucs input,.ucs select{min-width:0;flex:1 1 100%}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.tw{overflow-x:visible}
+table.rs,table.rs tbody{display:block;width:100%}
+table.rs tr:first-child{display:none}
+table.rs tr{display:block;margin-bottom:10px;padding:8px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--sf2)}
+table.rs td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--ln);white-space:normal;text-align:end}
+table.rs td:last-child{border-bottom:0}
+table.rs td[data-l]::before{content:attr(data-l);color:var(--mu);font-weight:700;font-size:.8rem;text-align:start;flex:none}
+table.rs td.nm{justify-content:flex-start;text-align:start;font-size:1rem;overflow-wrap:anywhere}
+table.rs td.act{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
+table.rs td.act .sm{margin:0;flex:1 1 auto;min-width:76px;justify-content:center}
+}
+@media(max-width:420px){.tabbar .nv{font-size:.64rem;padding:8px 2px 7px}.tabbar .nv span{overflow:visible;text-overflow:clip}}
+
+.wk30 div{min-width:0}
+@media(max-width:600px){.wk30{gap:2px}.wk30 div:nth-child(even),.wk30 div:nth-child(even) b{font-size:0}.wk30 div{font-size:.58rem}.wk30 b{font-size:.58rem}.wk30 i{max-width:14px}}
 </style>
 </head>
 <body>
@@ -1074,7 +1100,7 @@ return `<h2>القسم</h2><select data-a="ss">${secs.map((x,i)=>`<option value=
 /* ----- النتائج: بحث + عرض المزيد ----- */
 const resList=()=>{const q=(A.rq||"").trim().toLowerCase();return att.filter(a=>!q||String(a.name).toLowerCase().includes(q)).slice().reverse()};
 const resRows=()=>{const all=resList(),k=A.rn||60,rows=all.slice(0,k);if(!rows.length)return'<p class="sub">لا توجد نتائج مطابقة.</p>';
-return `<div class="tw"><table><tr><th>الطالب</th><th>التاريخ</th><th>النتيجة</th><th>الدقة</th><th>النقاط</th><th>الوقت الكلي</th><th>متوسط/سؤال</th></tr>${rows.map(a=>`<tr><td><button class="lnk" style="padding:0;text-decoration:none;font-weight:800" data-a="usrdet" data-id="${esc(a.uid)}">${esc(a.name)}</button>${vb(users.find(u=>u.id==a.uid))}</td><td>${new Date(a.ts).toLocaleString("ar-EG")}</td><td>${a.ok}/${a.n}</td><td>${a.n?Math.round(a.ok/a.n*100):0}%</td><td>${a.sc}</td><td>${fmt(a.tot)}</td><td>${a.avg}ث</td></tr>`).join("")}</table></div>${all.length>k?`<button class="go ghost" data-a="rmore">عرض المزيد (${all.length-k})</button>`:""}`};
+return `<div class="tw"><table class="rs"><tr><th>الطالب</th><th>التاريخ</th><th>النتيجة</th><th>الدقة</th><th>النقاط</th><th>الوقت الكلي</th><th>متوسط/سؤال</th></tr>${rows.map(a=>`<tr><td class="nm"><button class="lnk" style="padding:0;text-decoration:none;font-weight:800" data-a="usrdet" data-id="${esc(a.uid)}">${esc(a.name)}</button>${vb(users.find(u=>u.id==a.uid))}</td><td data-l="التاريخ">${new Date(a.ts).toLocaleString("ar-EG")}</td><td data-l="النتيجة">${a.ok}/${a.n}</td><td data-l="الدقة">${a.n?Math.round(a.ok/a.n*100):0}%</td><td data-l="النقاط">${a.sc}</td><td data-l="الوقت الكلي">${fmt(a.tot)}</td><td data-l="متوسط/سؤال">${a.avg}ث</td></tr>`).join("")}</table></div>${all.length>k?`<button class="go ghost" data-a="rmore">عرض المزيد (${all.length-k})</button>`:""}`};
 const resDraw=()=>{const t=$("#rtbl");if(t)t.innerHTML=resRows();const c=$("#rcnt");if(c)c.textContent=resList().length+" نتيجة"};
 const resTab=()=>`<div class="utb"><button class="sm" data-a="csv"><i data-i=down></i> تصدير CSV</button><button class="sm dn" data-a="cla">مسح كل النتائج</button><span id="rcnt">${resList().length} نتيجة</span></div><div class="ucs"><input id="rq" placeholder="ابحث باسم الطالب…" value="${esc(A.rq||"")}" aria-label="بحث في النتائج" autocomplete="off"></div><div id="rtbl">${resRows()}</div>`;
 const setTab=()=>`<h2>اسم الموقع</h2><input id="cs" value="${esc(cfg.site)}"><h2>نافذة مكافأة السرعة (ثانية): كلما أجاب الطالب أسرع داخلها ربح نقاطاً أكثر</h2><input id="ct" type="number" min="3" max="60" value="${cfg.sw||10}"><h2>إعلان للمستخدمين (يظهر أعلى لوحة الطالب والصفحة الرئيسية، اتركه فارغاً لإخفائه)</h2><input id="can" maxlength="300" value="${esc(cfg.ann||"")}" placeholder="مثال: اختبار الوحدة الثالثة يوم الأحد"><h2>التسجيل</h2><select id="cr"><option value="1" ${cfg.reg?"selected":""}>مفتوح للجميع</option><option value="0" ${cfg.reg?"":"selected"}>مغلق</option></select><button class="go" data-a="sc">حفظ</button>
@@ -1213,7 +1239,7 @@ return l.sort((a,b)=>so=="xp"?(b.xp||0)-(a.xp||0):so=="seen"?(b.seen||0)-(a.seen
 const usrHead=()=>`<div class="utb"><button class="sm pri" data-a="usrnew"><i data-i=user></i> مستخدم جديد</button><button class="sm" data-a="usrbulk"><i data-i=users></i> إضافة جماعية</button><button class="sm" data-a="ucsv"><i data-i=down></i> تصدير المستخدمين</button><span>${users.length} مستخدم</span></div>
 <div class="ucs"><input id="uq" placeholder="ابحث باسم المستخدم…" value="${esc(A.q||"")}" aria-label="بحث في المستخدمين"><select id="uso" aria-label="الترتيب">${[["at","الأقدم أولاً"],["xp","الأعلى نقاطاً"],["seen","آخر ظهور"],["name","الاسم"]].map(([k,l])=>`<option value="${k}" ${(A.so||"at")==k?"selected":""}>${l}</option>`).join("")}</select></div>
 <div class="chips" style="margin-bottom:10px">${[["all","الكل"],["adm","المشرفون"],["on","نشط الآن"],["ban","المحظورون"]].map(([k,l])=>`<button class="chip ${(A.f||"all")==k?"on":""}" data-a="uf" data-k="${k}">${l}</button>`).join("")}</div>`;
-const usrTable=()=>usrList().length?`<div class="tw"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>XP</th><th>انضم</th><th></th></tr>${usrList().map(u=>`<tr><td><span class="un">${av(u,28)}<button class="lnk" data-a="usrdet" data-id="${u.id}" style="padding:0;text-decoration:none;font-weight:800">${esc(u.name)}</button>${vb(u)}${u.banned?" <i data-i=ban></i>":""}</span></td><td>${u.role=="admin"?"مشرف":"طالب"}</td><td><span class="onl ${u.on?"on":""}"><i></i>${u.on?"نشط الآن":ago(u.seen)}</span></td><td>${u.xp||0}</td><td>${new Date(u.at).toLocaleDateString("ar-EG")}</td><td><button class="sm" data-a="usredit" data-id="${u.id}">تعديل</button>${u.id==ME.id||u.banned?"":`<button class="sm" data-a="usrimp" data-id="${u.id}">دخول بحسابه</button>`}<button class="sm vf" data-a="ver" data-id="${u.id}">${u.verified?"إلغاء التوثيق":"توثيق"}</button><button class="sm" data-a="role" data-id="${u.id}">${u.role=="admin"?"إلغاء الإشراف":"ترقية"}</button><button class="sm" data-a="ban" data-id="${u.id}">${u.banned?"فك الحظر":"حظر"}</button><button class="sm" data-a="rpw" data-id="${u.id}">كلمة سر</button><button class="sm dn" data-a="du" data-id="${u.id}">حذف</button></td></tr>`).join("")}</table></div>`:'<p class="sub">لا توجد نتائج مطابقة.</p>';
+const usrTable=()=>usrList().length?`<div class="tw"><table class="rs"><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>XP</th><th>انضم</th><th></th></tr>${usrList().map(u=>`<tr><td class="nm"><span class="un">${av(u,28)}<button class="lnk" data-a="usrdet" data-id="${u.id}" style="padding:0;text-decoration:none;font-weight:800">${esc(u.name)}</button>${vb(u)}${u.banned?" <i data-i=ban></i>":""}</span></td><td data-l="الدور">${u.role=="admin"?"مشرف":"طالب"}</td><td data-l="الحالة"><span class="onl ${u.on?"on":""}"><i></i>${u.on?"نشط الآن":ago(u.seen)}</span></td><td data-l="XP">${u.xp||0}</td><td data-l="انضم">${new Date(u.at).toLocaleDateString("ar-EG")}</td><td class="act"><button class="sm" data-a="usredit" data-id="${u.id}">تعديل</button>${u.id==ME.id||u.banned?"":`<button class="sm" data-a="usrimp" data-id="${u.id}">دخول بحسابه</button>`}<button class="sm vf" data-a="ver" data-id="${u.id}">${u.verified?"إلغاء التوثيق":"توثيق"}</button><button class="sm" data-a="role" data-id="${u.id}">${u.role=="admin"?"إلغاء الإشراف":"ترقية"}</button><button class="sm" data-a="ban" data-id="${u.id}">${u.banned?"فك الحظر":"حظر"}</button><button class="sm" data-a="rpw" data-id="${u.id}">كلمة سر</button><button class="sm dn" data-a="du" data-id="${u.id}">حذف</button></td></tr>`).join("")}</table></div>`:'<p class="sub">لا توجد نتائج مطابقة.</p>';
 /* ----- الأوامر الجديدة ----- */
 const ACTN={
 srch:()=>{ME&&openSrch()},
